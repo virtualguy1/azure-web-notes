@@ -1,0 +1,82 @@
+parameters:
+  - name: environment
+    type: string
+    values: [dev, qa, prod]
+  - name: action
+    type: string
+    values: [validate, plan, apply]
+  - name: configGroup
+    type: string
+  - name: planConnection
+    type: string
+  - name: applyConnection
+    type: string
+  - name: deploymentEnvironment
+    type: string
+
+stages:
+  - template: validate-stage.yml
+
+  - ${{ if ne(parameters.action, 'validate') }}:
+      - stage: Plan
+        displayName: Plan ${{ parameters.environment }}
+        dependsOn: Validate
+        condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/main'), eq(variables['Build.Reason'], 'Manual'))
+        jobs:
+          - job: TerraformPlan
+            variables:
+              - group: ${{ parameters.configGroup }}
+            steps:
+              - checkout: self
+                clean: true
+                fetchDepth: 1
+                persistCredentials: false
+              - template: install-terraform.yml
+              - template: terraform-operation.yml
+                parameters:
+                  operation: plan
+                  environment: ${{ parameters.environment }}
+                  serviceConnection: ${{ parameters.planConnection }}
+              - publish: $(Pipeline.Workspace)/nextops-plan
+                artifact: nextops-${{ parameters.environment }}-plan
+                displayName: Publish restricted Terraform plan
+
+  - ${{ if eq(parameters.action, 'apply') }}:
+      - stage: Apply
+        displayName: Apply ${{ parameters.environment }}
+        dependsOn: Plan
+        lockBehavior: runLatest
+        condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/main'), eq(variables['Build.Reason'], 'Manual'))
+        jobs:
+          - deployment: TerraformApply
+            displayName: Apply reviewed saved plan
+            environment: ${{ parameters.deploymentEnvironment }}
+            workspace:
+              clean: all
+            variables:
+              - group: ${{ parameters.configGroup }}
+              - name: planDigest
+                value: $[ stageDependencies.Plan.TerraformPlan.outputs['terraformOperation.planDigest'] ]
+              - name: contextDigest
+                value: $[ stageDependencies.Plan.TerraformPlan.outputs['terraformOperation.contextDigest'] ]
+            strategy:
+              runOnce:
+                deploy:
+                  steps:
+                    - download: none
+                    - checkout: self
+                      clean: true
+                      fetchDepth: 1
+                      persistCredentials: false
+                    - template: install-terraform.yml
+                    - task: DownloadPipelineArtifact@2
+                      displayName: Download this run's saved plan
+                      inputs:
+                        buildType: current
+                        artifactName: nextops-${{ parameters.environment }}-plan
+                        targetPath: $(Pipeline.Workspace)/nextops-plan
+                    - template: terraform-operation.yml
+                      parameters:
+                        operation: apply
+                        environment: ${{ parameters.environment }}
+                        serviceConnection: ${{ parameters.applyConnection }}

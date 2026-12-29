@@ -1,0 +1,16 @@
+trigger:
+  branches:
+    include: [main]
+  paths:
+    include:
+      - labs/nextops/**
+      - labs/pipeline/**
+
+# Trigger PR validation through the Azure Repos branch policy.
+pr: none
+
+pool:
+  vmImage: ubuntu-24.04
+
+stages:
+  - template: templates/validate-stage.yml

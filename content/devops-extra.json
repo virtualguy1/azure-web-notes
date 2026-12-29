@@ -1,0 +1,621 @@
+[
+  {
+    "id": "boards-sprint-traceability",
+    "track": "DevOps",
+    "title": "Azure Boards sprint planning and delivery traceability",
+    "week": 4,
+    "ids": [],
+    "intro": "Plan a private database connectivity change and follow it from the sprint backlog to a deployment run.",
+    "rows": [
+      [
+        "How does a team turn a request into sprint work?",
+        "On a Scrum project, create a Product Backlog Item and add acceptance criteria, priority and effort. An Agile project uses User Stories for comparable backlog work. Keep the item focused on an outcome, such as application-to-database connectivity remaining private. Add child tasks for DNS configuration, tests and the release checklist."
+      ],
+      [
+        "Why can a work item disappear from the team’s sprint view?",
+        "Team area assignments determine which work the team sees. Set sprint dates in the project’s iteration paths, select the sprint in team settings and assign the work item to that iteration. Start triage with the item’s Area Path and Iteration Path and the team’s selected settings."
+      ],
+      [
+        "How do you size a sprint around actual capacity?",
+        "Use previous completed backlog work to inform scope. Enter team availability and days off in the sprint Capacity view. Split larger backlog items or defer lower-priority work when the required effort exceeds capacity. Compare work remaining on the taskboard to the sprint burndown during the sprint."
+      ],
+      [
+        "How does a reviewer follow the change from request to code?",
+        "Link the work item in the PR using the Work items control or link a commit with the Azure Repos #ID convention. Require linked work items and build validation on the target branch. Use acceptance criteria in the PR description to document evidence of the change and link a test case or result when relevant."
+      ],
+      [
+        "How does a release owner find the deployed revision?",
+        "Record the successful YAML deployment job, named environment, run URL and artifact version or commit SHA. Follow environment deployment history back to the deploying run and its associated commits and work items. If the organization also uses classic releases, Azure Boards has a separate Deployment control for supported classic release linkage."
+      ]
+    ],
+    "summary": "Use the Area Path for ownership, the Iteration Path for scheduling, and links to navigate from accepted work to code, tests and deployment history.",
+    "practice": [
+      "Create a sprint item for private DNS, then draft three child tasks and a measurable acceptance check.",
+      "A reviewer should be able to go from the item to its PR, identify the validation results, and find the exact version in the named environment’s deployment history. For an offline drill, draft the work item and label each link with the record it would point to."
+    ],
+    "quiz": [
+      "A PBI is visible in the product backlog but missing in the expected sprint. What do you check first?",
+      [
+        "The backlog ordering and sprint capacity",
+        "Team and item iterations",
+        "Artifact version"
+      ],
+      1,
+      "The sprint view filters work by the selected team and sprint. Verify the iteration assignment and team settings."
+    ],
+    "extra": [
+      [
+        "Production has an open incident. What best identifies the patch that actually shipped?",
+        [
+          "The latest PR merged to main",
+          "The deployed artifact record",
+          "The work item move to Done"
+        ],
+        1,
+        "The completed environment deployment records the run and version that shipped."
+      ]
+    ],
+    "refs": [
+      [
+        "Configure sprint iterations",
+        "https://learn.microsoft.com/en-us/azure/devops/organizations/settings/set-iteration-paths-sprints"
+      ],
+      [
+        "Manage sprint capacity",
+        "https://learn.microsoft.com/en-us/azure/devops/boards/sprints/set-capacity"
+      ],
+      [
+        "Link work items",
+        "https://learn.microsoft.com/en-us/azure/devops/boards/backlogs/add-link"
+      ],
+      [
+        "Azure Pipelines environment history",
+        "https://learn.microsoft.com/en-us/azure/devops/pipelines/process/environments"
+      ]
+    ]
+  },
+  {
+    "id": "artifacts-feed-promotion",
+    "track": "DevOps",
+    "title": "Azure Artifacts feeds, immutable versions and promotion",
+    "week": 4,
+    "ids": [],
+    "intro": "Publish a shared package once and promote the verified version through feed views.",
+    "rows": [
+      [
+        "When do you choose a feed versus a pipeline artifact?",
+        "An Azure Artifacts feed serves versioned dependencies such as NuGet or npm packages. A pipeline artifact transfers output tied to a run, such as a zipped app or Terraform plan. Use feed authentication for package clients and run permissions for who may retrieve pipeline output."
+      ],
+      [
+        "How do scope and the build identity affect access?",
+        "An organization-scoped feed and a project-scoped feed use different URLs. Copy the URL from Connect to feed. Configure permissions for the identity actually used by the pipeline. Feed Reader can download saved packages. Feed and Upstream Reader (Collaborator) can also save a package from an upstream source, while Feed Publisher (Contributor) can publish and promote. Cross-project pipelines also need access to the owning project as documented."
+      ],
+      [
+        "Why does a repeat publish return a conflict?",
+        "A version is reserved when first published. Deleting or unlisting a version leaves that reservation in place. Choose a new SemVer when bytes change. If a build is retried after publish, verify and reuse the existing artifact when it is the expected content."
+      ],
+      [
+        "How do views support promotion?",
+        "Publish to the base feed where the package appears in @Local. Promote the same version to @Prerelease after validation and to @Release when it meets your release criteria. If SemVer stability is also a requirement, publish an appropriate version such as 2.4.0 and promote 2.4.0. Promotion does not turn 2.4.0-rc.1 into 2.4.0."
+      ],
+      [
+        "How do you manage dependencies and retention?",
+        "Use pinned dependencies and checked-in lock files. Configure trusted upstreams and give only the necessary build identities the ability to save new upstream dependencies. Review feed and view permissions together because a consumer can obtain a package through a view they can access. Keep deployed versions available for recovery."
+      ]
+    ],
+    "summary": "Package promotion changes visibility while immutable versions preserve the tested bytes and give consumers a predictable dependency.",
+    "practice": [
+      "Design a feed for a shared API client, with publishing, QA and production identities. Trace version 1.8.2 from publish to production restore.",
+      "The publishing identity has Feed Publisher access. QA restores the exact version from @Prerelease. Production restores it after promotion to @Release. Verify the versions and checksums match and review inherited view permissions."
+    ],
+    "quiz": [
+      "A team deletes a broken package version 1.8.2. What should it publish for the fixed bytes?",
+      [
+        "1.8.2 again",
+        "1.8.3 as a fresh package",
+        "1.8.2 directly to @Release"
+      ],
+      1,
+      "Azure Artifacts permanently reserves the original version in the feed."
+    ],
+    "extra": [
+      [
+        "A service can restore cached upstream packages but fails on the first request for a new upstream version. Which change matches that need?",
+        [
+          "Grant the seeding identity Collaborator",
+          "Give every consumer Feed Owner",
+          "Make the pipeline artifact public"
+        ],
+        0,
+        "A Collaborator can save upstream packages, then Readers can restore the saved copies."
+      ]
+    ],
+    "refs": [
+      [
+        "Azure Artifacts key concepts",
+        "https://learn.microsoft.com/en-us/azure/devops/artifacts/artifacts-key-concepts"
+      ],
+      [
+        "Promote packages and manage views",
+        "https://learn.microsoft.com/en-us/azure/devops/artifacts/feeds/views"
+      ],
+      [
+        "Feed permissions",
+        "https://learn.microsoft.com/en-us/azure/devops/artifacts/feeds/feed-permissions"
+      ],
+      [
+        "Pipeline artifacts",
+        "https://learn.microsoft.com/en-us/azure/devops/pipelines/artifacts/pipeline-artifacts"
+      ]
+    ]
+  },
+  {
+    "id": "multi-repo-secure-templates",
+    "track": "DevOps",
+    "title": "Multi-repository checkout and reusable YAML templates",
+    "week": 4,
+    "ids": [],
+    "intro": "Reuse a centrally maintained build template and pin the tools repository your job runs.",
+    "rows": [
+      [
+        "When is a repository resource enough?",
+        "A template reference such as templates/build.yml@shared can read the template repository at compile time. If the job needs a script from the same repository on disk, add an explicit checkout for its alias. `checkout: self` refers to the repository containing the entry pipeline."
+      ],
+      [
+        "How do you keep source paths stable as repos are added?",
+        "Declare aliases and explicit checkout paths. Paths in checkout are relative to Pipeline.Workspace. Use `$(Pipeline.Workspace)/s/app` as the script working directory in this example. Default source paths can change from a single checkout to multiple checkouts.",
+        "resources:\n  repositories:\n    - repository: shared\n      type: git\n      name: Platform/BuildTools\n      ref: refs/tags/v1.4.0\nsteps:\n  - checkout: self\n    path: s/app\n  - checkout: shared\n    path: s/build-tools\n  - template: templates/build.yml@shared"
+      ],
+      [
+        "How do you tune access for cross-project Azure Repos?",
+        "Keep the job authorization scope at project level. Grant the project Build Service identity only the access it needs to the specific target repository and project. With repository protection enabled, declare access through checkout or uses as applicable. Authorize the repository for the pipeline when prompted."
+      ],
+      [
+        "When do you use include or extends?",
+        "Use an include template to insert repeated steps, jobs or stages. Use `extends` to select the pipeline’s required structure. Restrict input to validated parameters. A broad stepList can let consumers insert arbitrary tasks unless the template restricts what it accepts."
+      ],
+      [
+        "How does a shared template become a guardrail?",
+        "Put the template in a repo with protected changes and version references. On a protected service connection, configure the Required template check for the expected extends template. Review who controls the check and who can move the referenced tag or edit the governing branch."
+      ]
+    ],
+    "summary": "Pin the template source, choose an explicit checkout path, and authorize read access to only the repositories the job needs.",
+    "practice": [
+      "Sketch a pipeline that compiles a shared template and invokes a helper script in a second repository. Make the locations and authorization explicit.",
+      "A template reference finds YAML during compilation. The helper script must also be checked out before a task references its path under Pipeline.Workspace."
+    ],
+    "quiz": [
+      "After you add a second checkout, ./build.sh can no longer be found. What is the most robust fix?",
+      [
+        "Change only the checkout depth on the app repository",
+        "Use explicit paths and the app working directory",
+        "Enable persistCredentials"
+      ],
+      1,
+      "Explicit paths avoid assumptions about the default directory in multi-repository jobs."
+    ],
+    "extra": [
+      [
+        "The platform team wants jobs using a write-capable connection to obey a shared extends template. Where should it enforce the requirement?",
+        [
+          "A comment beside the pipeline task",
+          "A required template check on the connection",
+          "The build log header"
+        ],
+        1,
+        "A Required template check belongs to the protected resource and is administered outside the consumer YAML."
+      ]
+    ],
+    "refs": [
+      [
+        "Multi-repository checkout",
+        "https://learn.microsoft.com/en-us/azure/devops/pipelines/repos/multi-repo-checkout"
+      ],
+      [
+        "Secure access to repositories",
+        "https://learn.microsoft.com/en-us/azure/devops/pipelines/security/secure-access-to-repos"
+      ],
+      [
+        "Reusable and secure YAML templates",
+        "https://learn.microsoft.com/en-us/azure/devops/pipelines/process/templates"
+      ],
+      [
+        "Approvals and checks",
+        "https://learn.microsoft.com/en-us/azure/devops/pipelines/process/approvals"
+      ]
+    ]
+  },
+  {
+    "id": "yaml-expressions-output-values",
+    "track": "DevOps",
+    "title": "YAML expressions and output variables across stages",
+    "week": 4,
+    "ids": [],
+    "intro": "Pass an application version from Build to Deploy and use a test result to decide when deployment should run.",
+    "rows": [
+      [
+        "Which evaluation phase makes a stage exist?",
+        "Compile-time template expressions use `${{ }}` and can use parameters to insert a stage or construct resource names. Runtime expressions with `$[ ]` can map dependency outputs into variables. Macro expressions `$(name)` expand for tasks at runtime. Azure Pipelines variables are strings. Use typed parameters with declared values for operator choices."
+      ],
+      [
+        "How do you publish a value across jobs or stages?",
+        "Name the producer step with `name` and set `isOutput=true`. Add an explicit dependency when the consumer needs a producer stage that would otherwise be outside its dependency path. The consumer maps the value in a job before expanding it in a task.",
+        "stages:\n  - stage: Build\n    jobs:\n      - job: Package\n        steps:\n          - bash: echo \"##vso[task.setvariable variable=version;isOutput=true]2.4.0\"\n            name: publishMeta\n  - stage: Deploy\n    dependsOn: Build\n    jobs:\n      - job: Report\n        variables:\n          version: $[ stageDependencies.Build.Package.outputs['publishMeta.version'] ]\n        steps:\n          - bash: printf \"%s\\n\" \"$RELEASE_VERSION\"\n            env:\n              RELEASE_VERSION: $(version)"
+      ],
+      [
+        "What changes in a condition at stage scope?",
+        "A stage-level condition can read `dependencies.Build.outputs['Package.publishMeta.version']`. Keep `succeeded()` inside a custom condition when prior success is required. For same-stage jobs, map with `dependencies.<job>.outputs['<step>.<variable>']`. Deployment jobs can qualify output keys with the deployment job or resource name, depending on the strategy."
+      ],
+      [
+        "How do you make missing outputs fail clearly?",
+        "Write an explicit check for absent or invalid values in the job that consumes the output. Check exact producer step names, stage dependency and condition scope when a value is empty. Pass values through task `env:` and quote the shell variable at use."
+      ],
+      [
+        "What data should use artifacts or a secret store?",
+        "Use outputs for short values such as a package version, a hash or a boolean decision. Transfer binaries as artifacts. Supply credentials from a scoped connection or a secret store and map secrets only to the tasks that need them."
+      ]
+    ],
+    "summary": "Use parameters to compile the graph and declared dependencies to pass small values through the graph at runtime.",
+    "practice": [
+      "Add a Verify stage between Build and Deploy in the example, then reference both Build and Verify from Deploy.",
+      "Declare both stages in dependsOn. Use a Build output mapping for the version and a stage condition that combines succeeded() with a Verify output flag. Check a run with the flag false and one with a missing output."
+    ],
+    "quiz": [
+      "A job in Deploy needs the version produced by Build. Which syntax belongs in the job variable mapping?",
+      [
+        "${{ parameters.version }}",
+        "$[ stageDependencies.Build.Package.outputs['publishMeta.version'] ]",
+        "$(Package.publishMeta.version)"
+      ],
+      1,
+      "The runtime stageDependencies mapping identifies the upstream stage, job, named step and output variable."
+    ],
+    "extra": [
+      [
+        "Can a value emitted by a task decide whether a stage exists in the compiled YAML?",
+        [
+          "Yes, with a compile-time if",
+          "Only if set in a script before checkout",
+          "No, it can gate an existing stage"
+        ],
+        2,
+        "A task emits the value after the graph is compiled. An existing stage can evaluate the value at runtime."
+      ]
+    ],
+    "refs": [
+      [
+        "Azure Pipelines expressions",
+        "https://learn.microsoft.com/en-us/azure/devops/pipelines/process/expressions"
+      ],
+      [
+        "Variables and cross-stage outputs",
+        "https://learn.microsoft.com/en-us/azure/devops/pipelines/process/variables"
+      ],
+      [
+        "Pipeline conditions",
+        "https://learn.microsoft.com/en-us/azure/devops/pipelines/process/conditions"
+      ],
+      [
+        "Template expressions",
+        "https://learn.microsoft.com/en-us/azure/devops/pipelines/process/template-expressions"
+      ]
+    ]
+  },
+  {
+    "id": "deployment-jobs-progressive-release",
+    "track": "DevOps",
+    "title": "Deployment jobs and progressive application rollout",
+    "week": 4,
+    "ids": [],
+    "intro": "Choose a safe rollout strategy from the service topology and a measurable failure threshold.",
+    "rows": [
+      [
+        "What does a YAML deployment job add?",
+        "A job declared with `deployment` targets an environment, records deployment history, and can use `runOnce`, `rolling` or `canary` lifecycle hooks. Use `runOnce` to drive a provider-specific release pattern such as swapping App Service slots. Precreate environments with explicit permissions and checks."
+      ],
+      [
+        "How does blue-green handle traffic?",
+        "Deploy the new build to a parallel target, warm it and verify it. Shift traffic through a load balancer, ingress or App Service slot swap after it passes. Keep the former target available for a traffic reversal and plan capacity for both targets. Slot-specific settings and application startup behavior deserve a rehearsal."
+      ],
+      [
+        "What makes a rolling deployment safe?",
+        "Replace targets in batches while healthy targets serve traffic. Set a batch size that preserves capacity, drain traffic before replacement, and check readiness before continuing. Azure Pipelines rolling deployment jobs currently support VM resources. A Kubernetes rollout can be driven by the Kubernetes deployment controller."
+      ],
+      [
+        "How does a canary differ from a batch update?",
+        "Expose a limited share of real traffic to the new version while the stable version continues to handle most traffic. Compare error rate, latency and critical business checks over a defined bake period. A lifecycle hook alone does not route traffic. Configure increments through a platform with traffic-splitting support and pause or reject on a regression."
+      ],
+      [
+        "What should a rollout announcement specify?",
+        "Record the artifact version, owning responder, health queries, threshold, bake time and reversal step. Include the operational cost of the parallel target or extra capacity and the data schema compatibility required for fallback."
+      ]
+    ],
+    "summary": "Choose the rollout strategy based on capacity, traffic control and the time needed to see meaningful health signals.",
+    "practice": [
+      "Draft a 5% → 25% → 100% rollout for a simulated app and decide what happens if 5xx responses exceed a threshold at 25%.",
+      "Use the stable error rate as a baseline, record samples and bake periods, stop promotion and route traffic back to stable if the threshold fails. Keep the old target available for the exercise."
+    ],
+    "quiz": [
+      "Your web app has two slots and the release plan calls for an all-at-once traffic switch after warm-up. Which pattern fits?",
+      [
+        "Blue-green",
+        "Rolling VM batches",
+        "Canary traffic increments"
+      ],
+      0,
+      "Two targets allow staging and an explicit cutover after verification."
+    ],
+    "extra": [
+      [
+        "A VM service has six targets and must keep four serving during upgrade. Which rollout choice fits?",
+        [
+          "Parallelize all six VM updates",
+          "Roll at most two VMs per healthy batch",
+          "Skip health checks after draining traffic"
+        ],
+        1,
+        "A cap of two replacements leaves four serving, and readiness prevents work from advancing if capacity has not recovered."
+      ]
+    ],
+    "refs": [
+      [
+        "Deployment jobs and lifecycle hooks",
+        "https://learn.microsoft.com/en-us/azure/devops/pipelines/process/deployment-jobs"
+      ],
+      [
+        "Pipeline environments",
+        "https://learn.microsoft.com/en-us/azure/devops/pipelines/process/environments"
+      ],
+      [
+        "Azure safe deployment practices",
+        "https://learn.microsoft.com/en-us/azure/well-architected/operational-excellence/safe-deployments"
+      ],
+      [
+        "App Service staging slots",
+        "https://learn.microsoft.com/en-us/azure/app-service/deploy-staging-slots"
+      ]
+    ]
+  },
+  {
+    "id": "application-test-rollback-gates",
+    "track": "DevOps",
+    "title": "Automated application tests and rollback decisions",
+    "week": 4,
+    "ids": [],
+    "intro": "Stop a bad build before it ships and practice a rollback that accounts for database changes.",
+    "rows": [
+      [
+        "What runs before an artifact is promoted?",
+        "Run fast unit checks on every PR. In integration tests, exercise the API, its database contract and the parts of configuration the application uses. Use disposable resources or an isolated QA target, use representative test fixtures and bound test runtime. Package once and promote the same build."
+      ],
+      [
+        "How do you publish test results when a test fails?",
+        "Keep the test command’s exit status visible. Publish results on success or failure, using the report format the test runner actually generates. Configure the publisher to fail on missing results and failed tests when those should block promotion.",
+        "- task: PublishTestResults@2\n  condition: succeededOrFailed()\n  inputs:\n    testResultsFormat: JUnit\n    testResultsFiles: results/junit.xml\n    failTaskOnFailedTests: true\n    failTaskOnMissingResultsFile: true"
+      ],
+      [
+        "What do post-deployment smoke and health checks measure?",
+        "Verify the actual endpoint from an authorized network, validate an authenticated request and a simple application dependency call, then monitor latency, error rate and saturation through the bake period. Decide ahead of time what blocks promotion or triggers reversal."
+      ],
+      [
+        "How can the team undo an application rollout?",
+        "Use the platform’s reversible traffic operation where available or redeploy the last verified artifact with its recorded compatible settings. Confirm health after fallback. For Terraform-managed infrastructure, use a new plan of a corrected configuration against current state and review its changes before applying."
+      ],
+      [
+        "What changes when a release alters data?",
+        "Plan schema changes with an expand/contract sequence, test old and new application versions during the transition, and avoid dropping fields until the old version has been retired. If an irreversible change has occurred, evaluate forward repair or restoration using the recorded recovery point and procedures."
+      ]
+    ],
+    "summary": "Block promotion on test failures, verify the deployed build against the live target, and preserve a compatible recovery path.",
+    "practice": [
+      "Write a test-and-rollback checklist for an API deployment that adds a nullable database column. Simulate a failed post-deployment health check.",
+      "Verify old and new binaries work with the expanded schema. Route traffic back or redeploy the prior verified artifact. Confirm dependency health and record the recovery in the work item and deployment run."
+    ],
+    "quiz": [
+      "A unit test command succeeds but no report exists. Which setting catches this at publication?",
+      [
+        "failTaskOnMissingResultsFile: true",
+        "failTaskOnFailedTests: true",
+        "testResultsFormat: JUnit"
+      ],
+      0,
+      "The missing-results setting explicitly fails the task when there is no report."
+    ],
+    "extra": [
+      [
+        "A new API binary fails smoke tests and the schema expansion is backward-compatible. Which recovery should you try first under the agreed runbook?",
+        [
+          "Apply an old saved Terraform plan",
+          "Switch back and verify health",
+          "Delete the database column immediately"
+        ],
+        1,
+        "A compatible old release can resume service while the team investigates."
+      ]
+    ],
+    "refs": [
+      [
+        "Publish Test Results task",
+        "https://learn.microsoft.com/en-us/azure/devops/pipelines/tasks/reference/publish-test-results-v2"
+      ],
+      [
+        "Azure safe deployment practices",
+        "https://learn.microsoft.com/en-us/azure/well-architected/operational-excellence/safe-deployments"
+      ],
+      [
+        "App Service slot swap",
+        "https://learn.microsoft.com/en-us/azure/app-service/deploy-staging-slots"
+      ],
+      [
+        "Terraform plan command",
+        "https://developer.hashicorp.com/terraform/cli/commands/plan"
+      ]
+    ]
+  },
+  {
+    "id": "pipeline-permissions-state-isolation",
+    "track": "DevOps",
+    "title": "Pipeline permissions, state isolation and saved plans",
+    "week": 4,
+    "ids": [],
+    "intro": "Separate untrusted validation, infrastructure plan and production apply across resource boundaries.",
+    "rows": [
+      [
+        "What makes a PR validation job safe to run?",
+        "Run format, no-backend initialization, validation, lint and scanning on an isolated agent without cloud credentials or sensitive variables. Keep the job token project-scoped and use explicit repository references. Review provider and module changes because initialization can download code even in a validation job."
+      ],
+      [
+        "What should a plan identity be allowed to access?",
+        "Grant the plan identity only the resource read and data-plane permissions needed by refresh and data sources. Azure Blob-backed state uses leases for locking. Give the identity a scoped Storage Blob Data Contributor grant where needed for the backend. Treat its state access as privileged. Use separate plan and apply identities per environment."
+      ],
+      [
+        "What should protect infrastructure apply?",
+        "Create an environment and write-capable service connection in the Azure DevOps UI. Authorize the single trusted pipeline and use branch control and reviewer approvals on the protected resources, especially the write connection. Check approvals and permissions outside YAML so edits to pipeline code cannot delete the check. An exclusive lock controls deployment concurrency, while Terraform locks state during Terraform operations."
+      ],
+      [
+        "What needs protection when passing a plan between jobs?",
+        "A saved plan can contain sensitive values. Use a private pipeline, restrict run and artifact access, publish only the needed review and plan files, use the current run as the source, and verify the artifact hash plus context for the run, commit, environment and backend. Apply the same plan after approval. Stale or expired plans require a new plan and approval."
+      ],
+      [
+        "What separates dev, QA and production state?",
+        "Use a distinct key for each environment and separate containers or accounts for access isolation. Scope Blob data access to the environment container. Maintain an independently bootstrapped backend, avoid shared keys and SAS credentials in pipeline code, and restrict production network access and infrastructure rights."
+      ]
+    ],
+    "summary": "Use access grants, resource checks and verified plan provenance to protect infrastructure writes and state.",
+    "practice": [
+      "Read the Terraform pipeline lab. Draw the permission boundary between Validate, Plan and Apply and list who can download the plan and approve apply.",
+      "Validate has no cloud connection. Plan reads the target resources and works with its own state container. Apply uses a separate write identity and reviewed same-run plan. Configure approvals and branch checks in the Azure DevOps UI before allowing the first apply."
+    ],
+    "quiz": [
+      "You store dev.tfstate and prod.tfstate in one container and give dev Blob Data Contributor over that container. What protects prod from that identity?",
+      [
+        "Different blob names block cross-access",
+        "Separate containers with scoped grants",
+        "Adding a second environment approval grants state privacy"
+      ],
+      1,
+      "A different key changes the blob name. The role scope is what limits access."
+    ],
+    "extra": [
+      [
+        "The production plan gets stale while waiting for approval. What should the next run do?",
+        [
+          "Disable locking and force apply",
+          "Create a new plan and obtain fresh approval",
+          "Copy the saved plan to a new pipeline"
+        ],
+        1,
+        "An infrastructure change since planning invalidates the saved operation. Review the new plan against the current state."
+      ]
+    ],
+    "refs": [
+      [
+        "Understand job access tokens",
+        "https://learn.microsoft.com/en-us/azure/devops/pipelines/process/access-tokens"
+      ],
+      [
+        "Protected resource checks",
+        "https://learn.microsoft.com/en-us/azure/devops/pipelines/process/approvals"
+      ],
+      [
+        "Azure Blob role scope",
+        "https://learn.microsoft.com/en-us/azure/storage/blobs/assign-azure-role-data-access"
+      ],
+      [
+        "Terraform AzureRM backend",
+        "https://developer.hashicorp.com/terraform/language/backend/azurerm"
+      ],
+      [
+        "Terraform saved plan details",
+        "https://developer.hashicorp.com/terraform/cli/commands/plan"
+      ]
+    ]
+  },
+  {
+    "id": "terraform-azure-workload-identity",
+    "track": "DevOps",
+    "title": "Set up Terraform workload identity federation in Azure DevOps",
+    "week": 4,
+    "ids": [],
+    "intro": "Connect a pipeline to the Azure management plane and its state container using short-lived credentials.",
+    "rows": [
+      [
+        "What must exist before you create the service connection?",
+        "Select the target tenant and subscriptions. Bootstrap a state storage account and environment container separately from the root that will use them. Create a user-assigned managed identity or single-tenant app registration for each plan and apply role. Service connection administration, permission to configure federated credentials, and permission to assign Azure RBAC roles are separate."
+      ],
+      [
+        "How do you configure a manual ARM connection?",
+        "Under Project settings → Service connections, choose Azure Resource Manager, the manual workload identity federation setup and the relevant identity type. Enter the tenant, subscription and identity client ID and copy the generated issuer, subject and audience. Create the federated credential on the identity using those exact values. Assign the needed target scope and state container permissions, then verify and save the connection in Azure DevOps. Authorize only the trusted pipeline."
+      ],
+      [
+        "How does Terraform receive an assertion?",
+        "Run Terraform inside an `AzureCLI@2` task using the WIF connection, with `addSpnToEnvironment: true`. Use the task’s `servicePrincipalId` and `tenantId` for `ARM_CLIENT_ID` and `ARM_TENANT_ID`, and obtain the subscription ID from the Azure CLI context. Map the job token to `SYSTEM_ACCESSTOKEN`, pass `SYSTEM_OIDCREQUESTURI` and use `AZURESUBSCRIPTION_SERVICE_CONNECTION_ID` for `ARM_OIDC_AZURE_SERVICE_CONNECTION_ID`. The backend and current AzureRM provider can request their own OIDC assertions using those inputs."
+      ],
+      [
+        "How are the backend and provider configured?",
+        "Keep `backend \"azurerm\" {}` in Terraform. Supply storage account, container and per-environment key during init. Set `ARM_USE_OIDC=true` for federation and `ARM_USE_AZUREAD=true` for direct Blob data authentication. Give Contributor or a narrower role to the apply identity on the Azure scope it manages, and add separate data-plane grants needed by the configuration. The backend account needs a scoped Blob data role even when the identity can manage resources elsewhere."
+      ],
+      [
+        "When is the old issuer retired?",
+        "For eligible Azure public cloud connections with managed identities or single-tenant apps, Microsoft deprecated the Azure DevOps issuer on July 1, 2026 and scheduled retirement for July 1, 2027. New connections use the Microsoft Entra issuer. Eligible legacy connections can be converted through Azure DevOps. When the identity is managed externally, update the federated credential as directed by the conversion flow. Multitenant app connections are excluded from that retirement schedule."
+      ],
+      [
+        "Where do you diagnose the common failures?",
+        "For an Entra federated credential mismatch, compare tenant, client ID, issuer, audience and subject with the service connection. For a Blob 403 after login, confirm the selected storage account, network reachability and the Blob role at the correct scope. Review the service connection permissions and approval checks when Azure DevOps rejects a task before the agent starts. Never print the job token or exchanged assertions."
+      ]
+    ],
+    "summary": "The service connection binds a job to an Entra identity. Configure both the target resource permissions and the separate state access, then verify the issuer and protected pipeline permissions.",
+    "practice": [
+      "Write a configuration checklist for nextops-dev-plan-wif and nextops-dev-apply-wif, including identity ownership, permissions, issuer and a non-mutating smoke test.",
+      "Check connection verification and use a protected plan run against the dev state container. Verify the plan uses the correct subscription, config file and state key. Confirm that unauthorized pipelines and feature branches cannot reach either connection."
+    ],
+    "quiz": [
+      "Azure login works but Terraform init gets an Azure Storage data authorization error. What should you check first?",
+      [
+        "The state container and its Blob role grants",
+        "Whether the session browser is signed in to Azure Boards",
+        "Whether the commit is tagged with a SemVer"
+      ],
+      0,
+      "Azure login establishes identity. Blob access has a separate authorization and network path."
+    ],
+    "extra": [
+      [
+        "A single-tenant service connection still uses vstoken.dev.azure.com. What should the owner do before July 1, 2027?",
+        [
+          "Convert to the Entra issuer and test the trust",
+          "Rotate the personal password of the pipeline author",
+          "Keep the old issuer until manually disabled by each pipeline"
+        ],
+        0,
+        "Microsoft schedules retirement of the old issuer for eligible connections on July 1, 2027."
+      ]
+    ],
+    "refs": [
+      [
+        "Manual workload identity setup",
+        "https://learn.microsoft.com/en-us/azure/devops/pipelines/release/configure-workload-identity"
+      ],
+      [
+        "Issuer retirement roadmap",
+        "https://learn.microsoft.com/en-us/azure/devops/release-notes/roadmap/wif-azdo-issuer-retirement"
+      ],
+      [
+        "Convert service connection issuer",
+        "https://learn.microsoft.com/en-us/azure/devops/pipelines/release/convert-service-connections"
+      ],
+      [
+        "Azure CLI task",
+        "https://learn.microsoft.com/en-us/azure/devops/pipelines/tasks/reference/azure-cli-v2"
+      ],
+      [
+        "AzureRM provider OIDC",
+        "https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs/guides/service_principal_oidc"
+      ],
+      [
+        "AzureRM backend OIDC",
+        "https://developer.hashicorp.com/terraform/language/backend/azurerm"
+      ]
+    ]
+  }
+]

@@ -53,12 +53,24 @@
     "quiz": [
       "A reviewer asks how you know deployment time improved. What makes a convincing answer?",
       [
-        "Name the pipeline product",
-        "Compare similar runs before and after, explain the timing and your change",
-        "Repeat the team’s target as a result"
+        "Comparable runs with a baseline and a change",
+        "An estimate copied from the project plan",
+        "The build agent and CI product names"
       ],
-      1,
+      0,
       "A measured comparison with a clear contribution can be checked. A target alone gives no evidence of a result."
+    ],
+    "extra": [
+      [
+        "Which evidence best demonstrates individual ownership in a team project?",
+        [
+          "A change you can trace and test",
+          "A team diagram with all titles",
+          "The product’s entire feature list"
+        ],
+        0,
+        "Connect an action you took to a measurable outcome or a reproducible check."
+      ]
     ]
   },
   {
@@ -122,12 +134,24 @@
     "quiz": [
       "What is the strongest reason to place two applications in one migration wave?",
       [
-        "Matching names",
-        "Similar monthly invoices",
-        "A shared transactional dependency with strict latency"
+        "A latency-sensitive shared transaction",
+        "Identical VM families and disk tiers",
+        "Shared procurement and staffing dates"
       ],
-      2,
+      0,
       "Moving them together can prevent a fragile temporary data path and simplify rollback."
+    ],
+    "extra": [
+      [
+        "Two systems share a transactional database. What must be agreed before a staged cutover?",
+        [
+          "One vendor pricing model",
+          "One shared sprint length",
+          "One write authority"
+        ],
+        2,
+        "Define the writer, reconciliation procedure and rollback point to preserve data integrity."
+      ]
     ]
   },
   {
@@ -193,12 +217,24 @@
     "quiz": [
       "A consumer retries an event after losing its acknowledgement. Which design most directly prevents a duplicate row?",
       [
-        "A unique event key and idempotent write",
-        "More dashboard replicas",
-        "A longer DNS TTL"
+        "A second copy of the event stream",
+        "A longer message retention window",
+        "Idempotent writes by event ID"
       ],
-      0,
+      2,
       "The repeated event retains its identity. Enforcing that identity at write time can make a retry safe."
+    ],
+    "extra": [
+      [
+        "A device timestamp is current in the database and API, but the screen shows an old reading. What should you inspect next?",
+        [
+          "The stream partition count",
+          "Database replication lag",
+          "Client cache and rendering"
+        ],
+        2,
+        "Follow the same event ID and compare browser payload to rendered UI before changing ingestion."
+      ]
     ]
   },
   {
@@ -269,12 +305,24 @@
     "quiz": [
       "A client receives a PostgreSQL message saying no pg_hba.conf entry matches. What should you inspect first?",
       [
-        "The React build",
-        "The source address, database, user, TLS mode and HBA rule order",
-        "The SSH key size"
+        "The source IP, database, login, TLS and HBA order",
+        "The API’s table privileges and ownership",
+        "The schema version and migration history"
       ],
-      1,
+      0,
       "The server responded, so inspect how it matches the client. Check the effective client address after routing."
+    ],
+    "extra": [
+      [
+        "A client authenticates but receives permission denied for a table. What should you inspect first?",
+        [
+          "Port 5432 on the subnet firewall",
+          "Role grants and schema access",
+          "The database listener address"
+        ],
+        1,
+        "The connection reached SQL execution. Check the role, schema USAGE and table SELECT."
+      ]
     ]
   },
   {
@@ -338,12 +386,24 @@
     "quiz": [
       "A front-end rollback is available, but a schema migration removed a column used by the old API. What should govern recovery?",
       [
-        "Always roll back all application binaries immediately",
-        "Raise the database limit first",
-        "Verify schema compatibility and choose a tested compatible release or repair"
+        "Roll back all app binaries immediately",
+        "Increase the database pool size",
+        "Check schema compatibility first"
       ],
       2,
       "The old binary may fail against the current schema. A compatible forward repair may be safer. Check data integrity before restoring traffic."
+    ],
+    "extra": [
+      [
+        "Eight API instances may each open 20 connections. The total application limit is 120. How far over budget is the maximum?",
+        [
+          "60 connections",
+          "40 connections",
+          "20 connections"
+        ],
+        1,
+        "Eight times twenty is 160. Budget for rollout overlap and maintenance too."
+      ]
     ]
   }
 ]

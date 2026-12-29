@@ -4,21 +4,35 @@ Open [index.html](index.html) in a browser. The full guide works offline from th
 
 ## First session
 
-1. Choose **Two-week review**. Each day groups three to five lessons around a practical question. You can start with any track.
-2. Open a lesson and choose **Hide answers**. Answer each Cornell cue out loud, then select the question to reveal its notes. Compare your explanation with the summary.
-3. Work through the exercise before opening the solution. Try the quiz, summarise the lesson in your own words, and mark it complete. Completion is a personal checklist.
-4. Next time, choose **Review cards** and select **Review queue**. Choose **Again** to keep a cue or **Got it** to clear it. For a missed quiz, reopen the lesson and answer correctly to clear the whole-lesson reminder.
-5. Press `/` to search the guide, your summaries or a class number such as `093`. Use **Corrections** to revisit assumptions from class. **Sources & labs** connects original filenames to lessons.
+1. Open **Study plan** for the full six weeks. Each week has lessons, a goal and a practical checklist. Choose **Two-week refresher** to revisit the original 57 lessons in 14 sessions.
+2. Open a lesson and choose **Hide answers**. Answer each Cornell cue out loud, then select it to reveal the notes. Try the exercise before opening its solution, take the quiz and write a summary from memory.
+3. In **Review cards**, choose a track to begin. **Again** brings a card back in ten minutes. **Got it** schedules reviews after 1, 3, 7, 14, 30 and 60 days. Revisit **Due now** at each session. Missed questions add lessons to the **Review queue**. Answer all questions in a lesson correctly to clear its quiz reminder.
+4. Open **Practical labs** to check off tasks, inspect the project files or download the ZIP. **Practice exams** has three timed papers and five two-minute interview prompts with answer checklists.
+5. Press `/` to search topics, summaries or a session number such as `093`. **Corrections** revisits 36 points from class. **Sources & labs** links original filenames to lessons and lists additional exercises.
 
-The browser stores progress, bookmarks and personal summaries locally. Use **My notebook → Export notes & progress** before moving the file, switching browsers or clearing storage. Restore the JSON backup from the same screen. The backup is plain text, so keep secrets out of personal notes. If the browser blocks local storage, export before closing the tab.
+The browser stores your progress locally. Use **My notebook → Export notes & progress** before moving the file, switching browsers or clearing storage. Restore the JSON backup from the same screen. Earlier backups still work. The backup includes personal notes in plain text, so keep secrets out. If the browser blocks local storage, export before closing the tab.
 
-## Coverage and review
+## Coverage and practice
 
-The guide consolidates the 98 available files from sessions 007 through 105. Session 011 and the referenced PDFs were absent. Repeated examples were grouped by topic. Administrative announcements, personal scripts and credentials were left out. The supplements address selected gaps in the [AZ-104 skills outline](https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/az-104). Use the current outline for full exam preparation.
+The 87 lessons include 454 Cornell cards, 181 lesson questions and 12 incident scenarios. The guide consolidates the 98 available files from sessions 007 through 105. Session 011 and the referenced PDFs were absent. Repeated examples were grouped by topic. Administrative announcements, personal scripts and credentials were left out.
 
-GPT-6.2 Sol agents drafted the three main tracks and cross-checked the material. The guide includes 36 source-specific corrections and clarifications. For technical details, each lesson links to its references. The GitHub practice section highlights [Microsoft administrator labs](https://github.com/MicrosoftLearning/AZ-104-MicrosoftAzureAdministrator), [Microsoft DevOps labs](https://github.com/MicrosoftLearning/mslearn-devops), [Azure Samples Terraform labs](https://github.com/Azure-Samples/terraform-fundamentals-labs) and [GitHub Skills](https://github.com/skills/resolve-merge-conflicts).
+The new lessons cover all five [AZ-104 skills areas](https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/az-104), Terraform state recovery and module testing, and Azure DevOps delivery from work item to rollback. Each lesson includes references. For further practice see [Microsoft administrator labs](https://github.com/MicrosoftLearning/AZ-104-MicrosoftAzureAdministrator), [Microsoft DevOps labs](https://github.com/MicrosoftLearning/mslearn-devops), [Azure Samples Terraform labs](https://github.com/Azure-Samples/terraform-fundamentals-labs) and [GitHub Skills](https://github.com/skills/resolve-merge-conflicts).
 
-Browser checks in Ladybird covered all lessons, quiz choices, recall, queue filters, search, session lookup, saving and backup round trips. Layouts were checked at phone and desktop widths. The cloud examples are study fragments. No cloud infrastructure was created or live pipelines executed. Inspect permissions, costs, provider versions and cleanup instructions before using any external lab.
+| Practice paper | Questions | Minutes |
+| --- | ---: | ---: |
+| AZ-104 mock | 40 | 60 |
+| Cloud engineering mock | 48 | 72 |
+| Incident drill | 12 | 15 |
+
+The mocks sample the lesson bank. The incident drill uses a separate set of scenarios. These are original practice questions. Use your score breakdown to choose topics to revisit. The timer keeps running when you leave. Starting a new paper replaces the detailed results, and the last 12 scores stay in your history.
+
+## Lab pack
+
+- [Terraform practice](labs/terraform-practice/README.md) includes four local tests, imports, state recovery, refactoring and workspace drills. Run it in a scratch directory.
+- [NextOps](labs/nextops/README.md) follows synthetic turbine readings through Application Gateway, NGINX, an internal load balancer, two APIs and private PostgreSQL. Run the four application tests locally with `python3 -m unittest discover -s labs/nextops/app`.
+- [Azure Pipelines](labs/pipeline/README.md) covers validation, scans, separate plan and apply identities, protected approvals and recovery. Generate and review the provider lock file before enabling CI.
+
+The optional Azure deployment can incur costs. Use an isolated sandbox and follow the preflight and cleanup instructions. The teaching environment uses HTTP and synthetic data even for the profile named `prod`. Browser checks covered mobile and desktop layouts, lessons, assessments, scheduling, lab files and backup compatibility. The local application and Terraform module tests passed. AzureRM provider validation, live infrastructure deployment and hosted pipeline execution remain unverified.
 
 ## Offline Terraform exercise
 
@@ -49,7 +63,9 @@ Change the input to another sample string and predict the next plan. Discard the
 
 ## Editing and hosting
 
-The standalone website is `index.html`. It embeds the lessons, styles and JavaScript. Edit it directly and keep the corresponding files in `content/`, `app.js`, `style.css` and `template.html` in sync. Changes to those files alone do not update the website. Preserve lesson IDs so existing bookmarks still work.
+The standalone website is `index.html`. It embeds the styles, JavaScript, lesson data, lab file viewer and ZIP. Keep `content/`, `labs/`, `app.js`, `style.css` and `template.html` in sync with the standalone file. GitHub Pages serves the committed HTML directly. Preserve lesson IDs and cue order so bookmarks and scheduled reviews remain valid.
+
+The embedded lesson order is foundations, azure, azure-extra, exam, terraform, terraform-extra, devops, devops-extra and fieldwork. When updating labs, include only reviewed source files in the viewer and the ZIP. Exclude credentials, state, plans, cache directories and real input values.
 
 For GitHub Pages, select **Deploy from a branch**, choose **main** and **/ (root)**, then save. Push changes to `index.html` on `main` to update the site.
 

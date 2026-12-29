@@ -1,0 +1,16 @@
+stages:
+  - stage: Validate
+    displayName: Format, validate, test, lint and scan
+    jobs:
+      - job: StaticChecks
+        steps:
+          - checkout: self
+            clean: true
+            fetchDepth: 1
+            persistCredentials: false
+          - template: install-terraform.yml
+          - bash: bash labs/pipeline/check.sh
+            displayName: Run static checks
+            workingDirectory: $(Build.SourcesDirectory)
+            env:
+              TF_IN_AUTOMATION: 'true'

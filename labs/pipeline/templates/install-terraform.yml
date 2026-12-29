@@ -1,0 +1,6 @@
+steps:
+  - bash: bash labs/pipeline/install-terraform.sh
+    displayName: Install pinned Terraform CLI
+    workingDirectory: $(Build.SourcesDirectory)
+    env:
+      TOOL_DIR: $(Agent.TempDirectory)/nextops-bin

@@ -57,12 +57,24 @@
     "quiz": [
       "A new cost-centre policy denies creation without a tag. What happens to an existing untagged VM?",
       [
-        "It can be flagged as noncompliant",
         "It is deleted",
+        "It can be flagged as noncompliant",
         "It inherits its group’s tags automatically"
       ],
-      0,
+      1,
       "Compliance evaluation can identify existing resources. Adding tags to them requires an explicit change or appropriate remediation."
+    ],
+    "extra": [
+      [
+        "A group has a cost tag but its VMs lack it. How can you populate existing resources at scale?",
+        [
+          "A modify policy plus a remediation task",
+          "Audit policy with a compliance scan",
+          "A budget on the parent subscription"
+        ],
+        0,
+        "Audit reports a gap. A properly authorized modify assignment and remediation task can change existing tags."
+      ]
     ]
   },
   {
@@ -120,12 +132,24 @@
     "quiz": [
       "Which token can reference a stored access policy on a container?",
       [
+        "Service SAS",
         "Account SAS",
-        "User delegation SAS",
-        "Service SAS"
+        "User delegation SAS"
       ],
-      2,
+      0,
       "Stored policies apply to service SAS. A short expiry helps limit exposure for other SAS types."
+    ],
+    "extra": [
+      [
+        "An SMB user can mount the share but is denied one folder. Which permission layer do you inspect?",
+        [
+          "Network service tags",
+          "Directory ACLs",
+          "Storage account keys"
+        ],
+        1,
+        "After the share check succeeds, inspect effective file and directory permissions."
+      ]
     ]
   },
   {
@@ -186,12 +210,24 @@
     "quiz": [
       "Which feature best supports restoring a specific previous block blob after an overwrite?",
       [
-        "Zone redundancy",
-        "Blob versioning enabled beforehand",
-        "Read access to the secondary"
+        "Regional failover",
+        "Read-only secondary",
+        "Blob versioning enabled before the edit"
       ],
-      1,
+      2,
       "An overwrite can propagate across replicas. Versioning preserves the previous value for recovery."
+    ],
+    "extra": [
+      [
+        "An operator needs immediate access to rarely used blobs. Which tier requires rehydration and is unsuitable?",
+        [
+          "Cool",
+          "Cold",
+          "Archive"
+        ],
+        2,
+        "Cold and cool stay online. An archived blob must return to an online tier before normal reads."
+      ]
     ]
   },
   {
@@ -239,12 +275,24 @@
     "quiz": [
       "Which command compares a proposed Bicep deployment with Azure at resource-group scope?",
       [
-        "az bicep build",
-        "az group show",
-        "az deployment group what-if"
+        "az group show --name review-rg",
+        "az bicep build --file main.bicep",
+        "az deployment group what-if -f main.bicep -g review-rg"
       ],
       2,
       "Build translates a file. What-if queries the target scope to predict changes."
+    ],
+    "extra": [
+      [
+        "An export is JSON and you need editable Bicep. What should you run first?",
+        [
+          "az bicep build",
+          "az bicep decompile",
+          "az deployment group create"
+        ],
+        1,
+        "Decompile translates ARM JSON to Bicep. Resolve warnings and review a preview before deploying."
+      ]
     ]
   },
   {
@@ -301,12 +349,24 @@
     "quiz": [
       "What helps a web tier add instances as a queue grows?",
       [
-        "Scale set autoscale with a supported queue metric",
-        "Availability set alone",
-        "A management group move"
+        "Queue-based VMSS autoscale",
+        "A larger disk on each VM",
+        "A second VM update domain"
       ],
       0,
       "Autoscale changes count. Placement options address correlated failures."
+    ],
+    "extra": [
+      [
+        "A disk is larger in Azure, but the Linux mount size is unchanged. What should you inspect?",
+        [
+          "The subscription’s quota",
+          "VM availability zone",
+          "Partition and filesystem"
+        ],
+        2,
+        "The guest may need partition and filesystem growth after disk expansion."
+      ]
     ]
   },
   {
@@ -363,12 +423,24 @@
     "quiz": [
       "An App Service API needs outbound access to a private database. What should you evaluate first?",
       [
-        "Custom domain certificate",
-        "VNet integration and private DNS",
-        "An extra staging slot"
+        "An inbound private endpoint",
+        "A new hostname binding",
+        "VNet integration and DNS"
       ],
-      1,
+      2,
       "The app needs outbound connectivity and correct resolution. An inbound private endpoint alone cannot establish that path."
+    ],
+    "extra": [
+      [
+        "A staging app should keep its test database after a swap. What do you configure?",
+        [
+          "Slot-specific connection string",
+          "An additional plan worker instance",
+          "A shared app-level host binding"
+        ],
+        0,
+        "Mark the connection setting as sticky and verify both slots after the swap."
+      ]
     ]
   },
   {
@@ -438,12 +510,24 @@
     "quiz": [
       "During planned maintenance you want alerts recorded without paging people. What is the closest fit?",
       [
-        "Delete the workspace",
-        "Remove the agent",
-        "Schedule a processing rule that suppresses actions"
+        "Schedule suppression using a processing rule",
+        "Pause collection on the guest agent",
+        "Remove the alert rule for the window"
       ],
-      2,
+      0,
       "Suppressing actions keeps alert evaluation available and avoids a telemetry gap."
+    ],
+    "extra": [
+      [
+        "Which data source would you check for who changed a VM’s Azure configuration?",
+        [
+          "Application traces",
+          "Guest CPU metrics",
+          "Activity Log"
+        ],
+        2,
+        "Azure control-plane operations appear in the Activity Log. Guest logs answer a different question."
+      ]
     ]
   },
   {
@@ -511,12 +595,24 @@
     "quiz": [
       "A bad update corrupted a database in both regions. What should you investigate first?",
       [
-        "A verified clean recovery point before the update",
-        "A larger replica",
-        "A different dashboard range"
+        "Resume replication immediately",
+        "Failover to the current replica",
+        "A verified clean point from before the update"
       ],
-      0,
+      2,
       "A healthy replica can carry the same logical error. Restore and validate clean data before cutting over."
+    ],
+    "extra": [
+      [
+        "A corrupt row replicates successfully. What capability gives you a pre-corruption copy?",
+        [
+          "An active secondary node",
+          "A larger replication link",
+          "Point-in-time recovery"
+        ],
+        2,
+        "Replication copies valid writes including unwanted ones. Validate the restored data independently."
+      ]
     ]
   }
 ]

@@ -41,11 +41,11 @@
     "quiz": [
       "A user signs in to Azure and receives a 403 when listing blobs. What should they check first?",
       [
-        "Whether the tenant has a custom domain",
-        "Their blob data permissions and token audience",
-        "Whether the application uses a public IP"
+        "The tenant’s verified domain name",
+        "The resource group’s region",
+        "Data access and token audience"
       ],
-      1,
+      2,
       "Signing in establishes identity. A storage request still needs a token for Storage and an applicable data permission."
     ],
     "refs": [
@@ -65,6 +65,18 @@
     "fix": [
       "Session 020 treats group assignments as mandatory.",
       "Azure RBAC supports direct assignments to users, groups, service principals and managed identities. Group-based access is a maintainable default for people."
+    ],
+    "extra": [
+      [
+        "An Azure VM needs to fetch a secret without a stored client credential. What identity fits?",
+        [
+          "B2B guest account",
+          "Shared operator login",
+          "Managed identity"
+        ],
+        2,
+        "The VM can request a token using its managed identity. Give it only the necessary data role."
+      ]
     ]
   },
   {
@@ -113,9 +125,9 @@
     "quiz": [
       "An engineer has Contributor at subscription scope and Reader on a child group. What happens when they update a resource in that group?",
       [
-        "Reader overrides Contributor",
-        "Every resource requires an individual assignment",
-        "Contributor is inherited and the update succeeds if other controls permit it"
+        "The scope requires a separate VM grant",
+        "The group Reader assignment always wins",
+        "Contributor still applies unless blocked"
       ],
       2,
       "Role grants are additive across inherited and direct assignments. Reader does not revoke a parent grant."
@@ -137,6 +149,18 @@
     "fix": [
       "Session 018 describes Global Administrator as the top role across Azure.",
       "Global Administrator manages the Entra directory. Azure resource roles have separate grants, with explicit elevation available for access recovery."
+    ],
+    "extra": [
+      [
+        "A grant should apply only to one existing VM. Which scope is narrowest?",
+        [
+          "Subscription",
+          "VM resource",
+          "Resource group"
+        ],
+        1,
+        "The resource scope confines this assignment to that VM. Check broader inherited access separately."
+      ]
     ]
   },
   {
@@ -181,11 +205,11 @@
     "quiz": [
       "A pull request changes a production network parameter. Which artifact best shows what the deployment will change?",
       [
-        "A Bicep what-if result or Terraform plan for production",
-        "A screenshot of the CLI version",
-        "A successful authentication log"
+        "A validation log for the template",
+        "A plan or what-if for production",
+        "A successful deployment in test"
       ],
-      0,
+      1,
       "The preview evaluates the proposed changes for the target environment. A successful login only establishes access."
     ],
     "refs": [
@@ -209,6 +233,18 @@
     "fix": [
       "Session 021 frames imperative automation as suitable only for small projects.",
       "Choose tools by operation. A large declarative deployment can include imperative validation or migration steps."
+    ],
+    "extra": [
+      [
+        "The tenant is correct but the CLI lists a different environment. What should you verify?",
+        [
+          "The active subscription ID",
+          "Default resource region",
+          "Installed CLI extensions"
+        ],
+        0,
+        "An identity can access multiple subscriptions within one directory."
+      ]
     ]
   },
   {
@@ -250,11 +286,11 @@
     "quiz": [
       "Which configuration allows an app to read a secondary-region copy before storage account failover?",
       [
+        "ZRS",
         "GRS",
-        "RA-GRS",
-        "ZRS"
+        "RA-GRS"
       ],
-      1,
+      2,
       "The RA variant exposes a read-only secondary endpoint. GRS by itself requires failover before the secondary becomes available as the primary."
     ],
     "refs": [
@@ -270,6 +306,18 @@
     "fix": [
       "Sessions 023 and 024 describe GRS as maximum safety.",
       "GRS adds an asynchronous regional copy. GZRS also adds primary zone resilience, and recovery settings address deletion and corruption separately."
+    ],
+    "extra": [
+      [
+        "Which option synchronously spreads primary copies across zones without adding a second region?",
+        [
+          "LRS",
+          "GRS",
+          "ZRS"
+        ],
+        2,
+        "ZRS covers separate zones within one region. GRS adds a secondary region and its primary uses local replication."
+      ]
     ]
   },
   {
@@ -312,11 +360,11 @@
     "quiz": [
       "Which design is meant to tolerate a zone outage?",
       [
-        "One VM with two attached data disks",
-        "Two VMs across availability zones with resilient ingress",
-        "Two VMs in one availability set"
+        "One VM with zone-redundant disks",
+        "Two VMs in a single availability set",
+        "Zonal replicas with resilient ingress"
       ],
-      1,
+      2,
       "The surviving zone can continue serving requests if ingress and dependencies also survive. Fault domains within an availability set cover a different failure boundary."
     ],
     "refs": [
@@ -331,6 +379,18 @@
       [
         "Storage redundancy",
         "https://learn.microsoft.com/en-us/azure/storage/common/storage-redundancy"
+      ]
+    ],
+    "extra": [
+      [
+        "A VM is redeployed onto another host. Which storage location is unsafe for the only copy of uploads?",
+        [
+          "Temporary disk",
+          "Managed data disk",
+          "Azure file share"
+        ],
+        0,
+        "Temporary disk contents may disappear when host placement changes."
       ]
     ]
   },
@@ -381,9 +441,9 @@
     "quiz": [
       "Two application teams need independent releases and share a corporate VPN and centralized governance. Where should the shared capabilities live?",
       [
-        "The first app’s resource group",
-        "Each developer’s personal subscription",
-        "A platform landing zone serving both workload landing zones"
+        "Independent VPN services in each workload",
+        "A shared app resource group owned by team one",
+        "A shared platform landing zone"
       ],
       2,
       "The platform landing zone gives shared capabilities a clear owner while allowing workload teams to release independently."
@@ -413,6 +473,18 @@
     "fix": [
       "Session 053 presents five fixed landing zone archetypes based on application technology.",
       "The examples illustrate workload needs. CAF management group and policy archetypes reflect governance and connectivity requirements."
+    ],
+    "extra": [
+      [
+        "Which resource belongs with the workload team in a conventional hub and spoke design?",
+        [
+          "Hub firewall policy",
+          "Shared VPN gateway",
+          "The application API"
+        ],
+        2,
+        "The API belongs to a workload lifecycle. Shared connectivity normally sits with the platform team."
+      ]
     ]
   },
   {
@@ -455,11 +527,11 @@
     "quiz": [
       "How many IPv4 addresses can Azure assign to resources in an ordinary /27 subnet?",
       [
-        "32",
         "30",
-        "27"
+        "27",
+        "32"
       ],
-      2,
+      1,
       "A /27 has 32 addresses in total, and Azure reserves five in each subnet. Subtracting two would use a generic host-count convention and misses Azure’s three additional reservations."
     ],
     "refs": [
@@ -479,6 +551,18 @@
     "fix": [
       "Session 050 lists assigning addresses as a routing function.",
       "Routing forwards packets. DHCP distributes network settings and is a separate function even when a device provides both."
+    ],
+    "extra": [
+      [
+        "A workload needs 60 assignable private addresses in one standard Azure subnet. Which is the smallest fit?",
+        [
+          "/27",
+          "/26",
+          "/25"
+        ],
+        2,
+        "A /26 has 64 total and 59 assignable. A /25 leaves 123 after Azure reservations."
+      ]
     ]
   },
   {
@@ -524,9 +608,9 @@
     "quiz": [
       "A hub is peered to two spokes and policy requires inspecting inter-spoke traffic. What enables the intended path?",
       [
-        "A peering between the two spokes alone",
-        "Appropriate spoke routes via the hub firewall and forwarding permissions",
-        "Azure Private DNS links alone"
+        "Private DNS links for both spokes",
+        "Routes through the hub firewall with forwarding",
+        "Direct spoke peering with no user routes"
       ],
       1,
       "Peering is nontransitive. Direct spoke peering can provide a separate uninspected path, which would bypass the required hub policy."
@@ -556,6 +640,18 @@
     "fix": [
       "Session 052 treats peering as the only inter-VNet path, and session 057 presents inspection through the hub as a universal design rule.",
       "Peering, gateway-based connectivity and routed transit are available. Direct spoke peering is technically possible and should follow the organization’s inspection requirements."
+    ],
+    "extra": [
+      [
+        "A NIC has a route for 10.2.0.0/16 and a default route. Which applies to 10.2.3.8?",
+        [
+          "Both equally",
+          "The /16 route",
+          "The /0 route"
+        ],
+        1,
+        "The most specific matching prefix wins before the tie-breaking rules."
+      ]
     ]
   },
   {
@@ -602,9 +698,9 @@
     "quiz": [
       "A subnet NSG allows TCP 22 from Bastion, and the NIC NSG denies the same flow. What is the result?",
       [
-        "SSH is denied",
-        "SSH is allowed because subnet rules apply first",
-        "Bastion selects RDP automatically"
+        "The NIC rule blocks the incoming SSH connection",
+        "Bastion selects RDP automatically",
+        "SSH is allowed because subnet rules apply first"
       ],
       0,
       "The flow must pass both applicable NSGs. Rule priority applies within each NSG and cannot override a deny in the other."
@@ -625,6 +721,18 @@
       [
         "Microsoft Learning GitHub lab on VNet and NSG",
         "https://github.com/MicrosoftLearning/AZ-104-MicrosoftAzureAdministrator/blob/master/Instructions/Labs/LAB_04-Implement_Virtual_Networking.md"
+      ]
+    ],
+    "extra": [
+      [
+        "A new inbound TCP flow matches deny priority 180 and allow priority 300 in one NSG. Which wins?",
+        [
+          "Deny at 180",
+          "Allow at 300",
+          "The newer rule"
+        ],
+        0,
+        "Azure uses the lowest matching priority number for this flow."
       ]
     ]
   },
@@ -657,7 +765,7 @@
       ],
       [
         "How do private VMs reach the internet?",
-        "Associate a NAT Gateway with their subnet and provide public egress IPs or prefixes. It provides outbound source NAT and allows response traffic for established flows. Inbound publishing uses a separate resource such as a load balancer."
+        "Associate a NAT Gateway with their subnet and provide public egress IPs or prefixes. It provides outbound source NAT and allows response traffic for established flows. Inbound publishing uses a separate resource such as a load balancer. For new VNets using the API released after March 31, 2026, subnets default to private. Existing networks retain their settings. Check the actual subnet and any explicit provider defaults."
       ],
       [
         "When would you scale vertically or horizontally?",
@@ -672,11 +780,11 @@
     "quiz": [
       "An operator keeps refreshing one browser connection and always sees the same VM. Both health probes are green. What is the first useful next step?",
       [
-        "Reconfigure the probe to return HTTP 500",
-        "Give each VM a public IP",
-        "Test multiple independent connections and review distribution mode"
+        "Compare several independent TCP flows",
+        "Switch to single-client affinity",
+        "Increase the frontend idle timeout"
       ],
-      2,
+      0,
       "The default hash works per flow. Refreshing a reused connection is an unreliable way to measure distribution."
     ],
     "refs": [
@@ -695,11 +803,27 @@
       [
         "Microsoft Learning GitHub lab on network traffic management",
         "https://github.com/MicrosoftLearning/AZ-104-MicrosoftAzureAdministrator/blob/master/Instructions/Labs/LAB_06-Implement_Network_Traffic_Management.md"
+      ],
+      [
+        "Default outbound access",
+        "https://learn.microsoft.com/en-us/azure/virtual-network/ip-services/default-outbound-access"
       ]
     ],
     "fix": [
       "Sessions 058 and 060 expect round-robin or alternating responses.",
       "Azure Load Balancer distributes flows using a hash. A single client can repeatedly reach the same target, especially over a reused connection."
+    ],
+    "extra": [
+      [
+        "A load balancer HTTP probe always receives a 302 login redirect. How should you fix the probe?",
+        [
+          "Change affinity to client IP only",
+          "Use a readiness path returning 200",
+          "Redirect the probe to a login form"
+        ],
+        1,
+        "A probe needs HTTP 200. Keep the readiness path limited to a safe status response."
+      ]
     ]
   },
   {
@@ -745,11 +869,11 @@
     "quiz": [
       "Both DNS names resolve to the gateway, but shop.example.com always serves the docs backend. Which configuration should you inspect first?",
       [
-        "The NAT Gateway’s outbound IP prefix",
-        "The listener hostnames and routing rule priorities",
-        "The number of availability sets"
+        "The default backend request timeout",
+        "The gateway subnet’s outbound route",
+        "Listener hosts and rule priorities"
       ],
-      1,
+      2,
       "The frontend is reachable, so a catch-all listener or incorrect rule mapping may send the request to the wrong pool."
     ],
     "refs": [
@@ -768,6 +892,18 @@
       [
         "Microsoft Learning GitHub lab on traffic management",
         "https://github.com/MicrosoftLearning/AZ-104-MicrosoftAzureAdministrator/blob/master/Instructions/Labs/LAB_06-Implement_Network_Traffic_Management.md"
+      ]
+    ],
+    "extra": [
+      [
+        "A site needs one hostname but distinct image and API backends. What routes requests?",
+        [
+          "Host-based affinity",
+          "A URL path-based rule",
+          "DNS round robin"
+        ],
+        1,
+        "The request path is visible at the application layer. DNS cannot separate two paths sharing a hostname."
       ]
     ]
   },
@@ -809,11 +945,11 @@
     "quiz": [
       "An engineer can change vault tags but cannot read secret contents. What should be checked?",
       [
-        "The Key Vault data-plane permission model and relevant data role",
-        "Whether all keys are hardware-backed",
-        "Whether the VM is part of an availability set"
+        "The key’s hardware protection tier",
+        "The vault’s data role or access policy",
+        "The management lock on the VM"
       ],
-      0,
+      1,
       "Vault management permissions cover ARM operations. Reading a secret requires permission on the vault data plane."
     ],
     "refs": [
@@ -837,6 +973,18 @@
     "fix": [
       "Session 095 describes vault access policies as all-or-nothing and all vault objects as HSM-backed.",
       "Policies can select operations per object type at vault scope. Hardware backing depends on service tier and key type."
+    ],
+    "extra": [
+      [
+        "A secret has purge protection enabled and is soft-deleted. Which action restores use during retention?",
+        [
+          "Purge and recreate",
+          "Recover the secret",
+          "Rotate the vault key"
+        ],
+        1,
+        "Recover the deleted object within its retention period. Protection blocks early purge."
+      ]
     ]
   },
   {
@@ -885,11 +1033,11 @@
     "quiz": [
       "Public users get the right address. Clients on a peered VNet get the public IP instead of the intended private IP. What is likely missing?",
       [
-        "A new public domain registration",
-        "A route to a root DNS server",
-        "A private zone link to the client VNet or correctly configured conditional forwarding"
+        "A VNet link or forwarding rule for the private zone",
+        "A public delegation to the private resolver",
+        "A route from every VM to the root servers"
       ],
-      2,
+      0,
       "Peering supplies IP reachability. The client’s resolver still needs the relevant private DNS view."
     ],
     "refs": [
@@ -917,6 +1065,18 @@
     "fix": [
       "Session 099 treats Azure Private DNS zones as mandatory with every private endpoint.",
       "Clients need the intended private name resolution. Azure Private DNS zones and their links are one option, and properly configured custom DNS can supply the answer."
+    ],
+    "extra": [
+      [
+        "A resolver still returns the previous IP shortly after a change. What can explain this?",
+        [
+          "An unexpired cached record",
+          "The client’s TCP source port",
+          "A peering authorization delay"
+        ],
+        0,
+        "Check TTL and compare the recursive answer with the authoritative record."
+      ]
     ]
   },
   {
@@ -959,11 +1119,11 @@
     "quiz": [
       "Which observation is expected after enabling a Storage service endpoint and configuring the resource’s virtual network rule?",
       [
-        "Blob DNS continues to resolve to a public address",
-        "A NIC with a private IP appears in the subnet",
-        "Every peered subnet inherits access"
+        "A private NIC appears on the subnet",
+        "Peered subnets inherit the grant",
+        "The name retains a public IP"
       ],
-      0,
+      2,
       "A service endpoint adds a private service route and subnet identity. A subnet NIC with a private address belongs to the private endpoint model."
     ],
     "refs": [
@@ -987,6 +1147,18 @@
     "fix": [
       "Session 096 says that adding a private endpoint completely disables public exposure.",
       "A private endpoint adds a separately reachable path. Set the service’s public network access and firewall rules explicitly."
+    ],
+    "extra": [
+      [
+        "A second subnet needs Storage access through a service endpoint. What change is needed?",
+        [
+          "Link a second private DNS zone",
+          "Enable the endpoint and allow the subnet",
+          "Add an NSG inbound allow on storage"
+        ],
+        1,
+        "Service endpoints identify the originating subnet and the storage firewall must permit that source."
+      ]
     ]
   },
   {
@@ -1034,11 +1206,11 @@
     "quiz": [
       "An application in a peered spoke resolves its storage hostname to a public IP even though the private endpoint is approved. What should you check first?",
       [
-        "The private DNS zone link or resolver forwarding for the spoke",
-        "A new Key Vault certificate",
-        "A larger endpoint subnet"
+        "Endpoint subnet IP capacity",
+        "Spoke DNS link or forwarding",
+        "Storage account replication tier"
       ],
-      0,
+      1,
       "The public IP result points first to client DNS visibility or forwarding. Peering and approval cannot by themselves change the resolver’s view."
     ],
     "refs": [
@@ -1066,6 +1238,18 @@
     "fix": [
       "Sessions 101 and 102 describe private endpoints as removing the public service IP or establishing compliance by themselves.",
       "The public endpoint can remain addressable in DNS. Configure public access separately and validate DNS, connectivity, identity and applicable governance controls."
+    ],
+    "extra": [
+      [
+        "The blob endpoint works, but Azure Files on the same account has no private route. What is missing?",
+        [
+          "A second blob DNS zone group",
+          "An additional SAS on the share",
+          "A file subresource endpoint"
+        ],
+        2,
+        "Private endpoints target individual subresources. Also verify the file DNS zone and client path."
+      ]
     ]
   },
   {
@@ -1108,9 +1292,9 @@
     "quiz": [
       "After an approved remediation, the homepage returns HTTP 200 but checkout still reports failures. What should the runbook do?",
       [
-        "Close the incident based on HTTP 200",
-        "Verify the checkout transaction and recovery-window error rate before closing",
-        "Repeat the same remediation blindly"
+        "Repeat the previous deployment immediately",
+        "Verify checkout and measure the recovery error rate",
+        "Close after the first successful page load"
       ],
       1,
       "An HTTP 200 from the homepage proves a different path works. The incident concerns checkout, so success requires verifying that transaction."
@@ -1132,6 +1316,18 @@
     "fix": [
       "Session 101 treats an HTTP 200 synthetic result as sufficient for automatic ticket closure.",
       "Check the affected user journey and measure sustained recovery before closing. An action group can invoke a workflow directly, and Event Grid is an optional integration."
+    ],
+    "extra": [
+      [
+        "Duplicate alerts create many tickets for the same outage. What should the workflow reuse?",
+        [
+          "A single key for every system",
+          "A new timestamp per alert",
+          "A stable incident key"
+        ],
+        2,
+        "A stable per-incident identifier groups updates without merging unrelated incidents."
+      ]
     ]
   }
 ]

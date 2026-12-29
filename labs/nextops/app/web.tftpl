@@ -1,0 +1,25 @@
+#!/bin/bash
+set -eu
+export DEBIAN_FRONTEND=noninteractive
+apt-get -o Acquire::Retries=4 update
+apt-get -o Acquire::Retries=4 install -y nginx
+cat >/var/www/html/index.html <<'HTML'
+<!doctype html><meta charset="utf-8"><title>NextOps</title>
+<h1>NextOps · synthetic turbine</h1><p id="reading">Reading…</p>
+<script>
+const line=document.querySelector('#reading');
+fetch('/api',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error();return r.json()})
+.then(d=>line.textContent=d.rpm+' RPM at '+d.sampled_at+' via '+d.node)
+.catch(()=>line.textContent='Reading unavailable. Check the API and database.');
+</script>
+HTML
+cat >/etc/nginx/sites-available/default <<'NGINX'
+server {
+ listen 80 default_server;
+ root /var/www/html;
+ index index.html;
+ location = /api { proxy_pass http://${upstream}:8080; }
+}
+NGINX
+nginx -t
+systemctl restart nginx

@@ -9,3 +9,7 @@ tfplan
 .env.*
 __pycache__/
 .DS_Store
+
+!labs/nextops/dev.tfvars
+!labs/nextops/qa.tfvars
+!labs/nextops/prod.tfvars

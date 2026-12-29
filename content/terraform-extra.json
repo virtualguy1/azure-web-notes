@@ -1,0 +1,627 @@
+[
+  {
+    "id": "terraform-collection-expressions",
+    "track": "Terraform",
+    "title": "Shape inputs with Terraform functions",
+    "ids": [],
+    "week": 3,
+    "intro": "Convert a network inventory into filtered rows and tag maps, then check each step in Terraform Console.",
+    "rows": [
+      [
+        "How do you turn nested networks into one record per subnet?",
+        "Use an outer for expression for networks and an inner one for their subnets. The inner if clause retains enabled subnets. flatten removes directly nested list layers while preserving the objects in each row.",
+        "locals {\n  rows = flatten([\n    for network_key, network in var.networks : [\n      for subnet_key, subnet in network.subnets : {\n        key  = \"${network_key}/${subnet_key}\"\n        cidr = subnet.cidr\n        tier = subnet.tier\n      } if subnet.enabled\n    ]\n  ])\n  subnets = {\n    for row in local.rows : row.key => {\n      cidr   = row.cidr\n      review = row.tier == \"private\" ? \"restricted\" : \"standard\"\n    }\n  }\n}"
+      ],
+      [
+        "Why turn the flattened result back into a map?",
+        "A resource for_each accepts a map or set of strings. Map keys become instance addresses and must be known at plan time. The composite key distinguishes the app subnet in hub from app in spoke. Reserve the separator or choose an encoding that cannot collide."
+      ],
+      [
+        "How do zipmap and merge build tags?",
+        "zipmap pairs each string key with the value at the same index. The lists must have equal length. merge is shallow and later arguments win for repeated keys, so apply defaults first and overrides afterward.",
+        "merge(zipmap([\"owner\", \"tier\"], [\"platform\", \"internal\"]), { owner = \"app\" })"
+      ],
+      [
+        "When do lookup, try, and coalesce pick different fallbacks?",
+        "lookup uses its default when a map key is missing. try returns the first expression that evaluates without a dynamic error, so keep it near input normalization. A valid null value does not trigger either default. coalesce returns the first argument that is neither null nor an empty string. It needs compatible types and at least one qualifying value.",
+        "lookup({owner = null}, \"owner\", \"platform\")\ntry({owner = null}.owner, \"platform\")\ncoalesce(null, \"\", \"platform\")"
+      ],
+      [
+        "How does a conditional differ from a filter?",
+        "A conditional expression chooses a value and its two results must have compatible types. A for expression's trailing if clause controls whether an element appears at all. If that filter drives for_each, changing an enabled flag can add or remove an instance."
+      ]
+    ],
+    "summary": "Normalize records before declaring resources, choose stable keys from input data, and keep fallback behavior visible in locals.",
+    "practice": [
+      "Open labs/terraform-practice and run the Terraform Console examples from its README. Predict the two default instance keys and what changes when enable_experimental becomes true.",
+      "The default keys are hub/app and spoke/app. Enabling the flag adds hub/experimental. The existing keys remain stable. The lookup and try examples return null, while coalesce returns platform."
+    ],
+    "quiz": [
+      "A tag override supplies a nested object that shares a key with a default. What does merge do?",
+      [
+        "Uses the later value for that whole key",
+        "Recursively preserves all nested default fields",
+        "Rejects repeated keys"
+      ],
+      0,
+      "merge resolves repeated keys at the top level. Merge the nested objects explicitly to preserve their separate fields."
+    ],
+    "extra": [
+      [
+        "A decoded object has owner set to null. Which expression selects platform in this case?",
+        [
+          "lookup(local.raw, \"owner\", \"platform\")",
+          "coalesce(try(local.raw.owner, null), \"platform\")",
+          "try(local.raw.owner, \"platform\")"
+        ],
+        1,
+        "The access succeeds and returns null. coalesce then selects the nonempty fallback."
+      ],
+      [
+        "The hub and spoke networks each have a subnet called app. Which key design keeps both instances stable?",
+        [
+          "The row index in the flattened list",
+          "The subnet name by itself",
+          "A key combining network and subnet names"
+        ],
+        2,
+        "The pair is unique within this inventory and independent of list order."
+      ]
+    ],
+    "refs": [
+      [
+        "For expressions",
+        "https://developer.hashicorp.com/terraform/language/expressions/for"
+      ],
+      [
+        "Conditional expressions",
+        "https://developer.hashicorp.com/terraform/language/expressions/conditionals"
+      ],
+      [
+        "Flatten for for_each",
+        "https://developer.hashicorp.com/terraform/language/functions/flatten"
+      ],
+      [
+        "merge",
+        "https://developer.hashicorp.com/terraform/language/functions/merge"
+      ],
+      [
+        "lookup",
+        "https://developer.hashicorp.com/terraform/language/functions/lookup"
+      ],
+      [
+        "try",
+        "https://developer.hashicorp.com/terraform/language/functions/try"
+      ],
+      [
+        "coalesce",
+        "https://developer.hashicorp.com/terraform/language/functions/coalesce"
+      ],
+      [
+        "zipmap",
+        "https://developer.hashicorp.com/terraform/language/functions/zipmap"
+      ]
+    ]
+  },
+  {
+    "id": "terraform-adopt-existing",
+    "track": "Terraform",
+    "title": "Import an existing object into Terraform",
+    "ids": [],
+    "week": 3,
+    "intro": "Rehearse both import workflows in a scratch directory, then map the addresses to an Azure resource group.",
+    "rows": [
+      [
+        "What information identifies an import target?",
+        "Use the destination Terraform instance address and the provider's expected remote identifier. For an AzureRM resource group the identifier is the full ARM resource ID. Verify the subscription and the existing owner's state before adopting the object."
+      ],
+      [
+        "How do you plan an import in configuration?",
+        "Declare the destination resource and add an import block. Review the import and any proposed changes in the same plan before applying. An import block can remain as a record once the target is bound.",
+        "resource \"terraform_data\" \"adopted\" {}\n\nimport {\n  to = terraform_data.adopted\n  id = \"lab-config-001\"\n}"
+      ],
+      [
+        "What does the CLI import immediately?",
+        "With the destination resource already declared, the CLI writes a state binding using the provider's import and read operations. Maintain the destination HCL separately and run a normal plan after the import to see differences.",
+        "# Destination is a terraform_data resource using for_each with key \"legacy\".\nterraform import 'terraform_data.adopted[\"legacy\"]' lab-cli-001\nterraform state show 'terraform_data.adopted[\"legacy\"]'\nterraform plan"
+      ],
+      [
+        "How does an actual resource group import differ?",
+        "This fragment belongs in an initialized AzureRM root with scoped credentials and the target subscription selected. Substitute the real group ID and match its name, region, and any tags you want Terraform to manage. Adopt each object into one resource address. Importing the group's children requires their own imports.",
+        "resource \"azurerm_resource_group\" \"legacy\" {\n  name     = \"rg-legacy\"\n  location = \"centralindia\"\n}\n\nimport {\n  to = azurerm_resource_group.legacy\n  id = \"/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-legacy\"\n}"
+      ]
+    ],
+    "summary": "Import binds an object ID to an address. Read a plan against the real configuration to see what Terraform may change after taking ownership.",
+    "practice": [
+      "Run both import drills in labs/terraform-practice/README.md with separate scratch roots. Compare when the binding first appears and what the plan reports.",
+      "The import block first appears as one planned import. After apply, state shows lab-config-001. The CLI writes lab-cli-001 immediately at the quoted keyed address. The following plans report no changes. The built-in provider uses synthetic IDs for these offline exercises."
+    ],
+    "quiz": [
+      "A CLI import succeeded. Where did Terraform write the new binding?",
+      [
+        "Into a new resource block",
+        "Into the selected state",
+        "Into the provider lock file"
+      ],
+      1,
+      "The CLI import updates state. Maintain the matching configuration separately."
+    ],
+    "extra": [
+      [
+        "An import-block plan would import the group and replace it because the specified location differs. What should you do before adoption?",
+        [
+          "Apply to complete the import and address the replacement later",
+          "Import the group a second time at a separate address",
+          "Match the configured location to the existing group and replan"
+        ],
+        2,
+        "A configuration-driven import can be accompanied by planned changes. Confirm the intended adoption in a fresh plan."
+      ],
+      [
+        "What string should AzureRM use to identify an existing resource group for import?",
+        [
+          "Its full ARM resource ID",
+          "Its display name alone",
+          "Its Terraform module path"
+        ],
+        0,
+        "AzureRM documents the complete ARM resource ID for this resource type."
+      ]
+    ],
+    "refs": [
+      [
+        "Import overview",
+        "https://developer.hashicorp.com/terraform/language/import"
+      ],
+      [
+        "Import block",
+        "https://developer.hashicorp.com/terraform/language/block/import"
+      ],
+      [
+        "CLI import",
+        "https://developer.hashicorp.com/terraform/cli/commands/import"
+      ],
+      [
+        "AzureRM resource group and import ID",
+        "https://github.com/hashicorp/terraform-provider-azurerm/blob/main/website/docs/r/resource_group.html.markdown"
+      ]
+    ]
+  },
+  {
+    "id": "terraform-recover-and-refactor",
+    "track": "Terraform",
+    "title": "Diagnose, recover, and refactor state",
+    "ids": [],
+    "week": 3,
+    "intro": "Follow a concrete diagnosis for surprising plans and practice a state recovery and address change offline.",
+    "rows": [
+      [
+        "What do you check when a plan unexpectedly creates everything?",
+        "Confirm the working directory, backend settings, state key, and active workspace. Check terraform state list and inspect a known address. If state is missing, applying the plan can create duplicates or fail on name conflicts.",
+        "terraform workspace show\nterraform state list\nterraform state show 'module.inventory.terraform_data.subnet[\"hub/app\"]'"
+      ],
+      [
+        "What do you check before state recovery?",
+        "Pause other writes and capture the current state, if available, with terraform state pull. Verify the recovery snapshot belongs to the intended state lineage and represents the expected serial and inventory. A snapshot may predate real changes. Use backend version recovery procedures where applicable and verify both state bindings and a new plan afterward."
+      ],
+      [
+        "How do you restore the snapshot in a local drill?",
+        "In the lab's default workspace, pull a copy, move the original local file aside, and inspect the resulting plan without applying it. Restore the copy with terraform state push, then inspect state and rerun plan. Terraform protects against a different lineage or a newer destination serial. Treat a mismatch as a reason to investigate.",
+        "terraform state pull > recovered.tfstate\nmv terraform.tfstate missing.tfstate\nterraform plan\nterraform state push recovered.tfstate\nterraform state list\nterraform plan -detailed-exitcode"
+      ],
+      [
+        "How do you preserve objects when renaming a Terraform address?",
+        "Rename the resource and update its references. Add a moved block in the module where the addresses belong and review the plan for moves without replacements. Coordinate any one-off CLI state mv with the code change so other runs cannot act on mismatched versions.",
+        "moved {\n  from = terraform_data.subnet\n  to   = terraform_data.record\n}"
+      ],
+      [
+        "What about drift or a stuck lock?",
+        "A refresh-only plan shows how external changes would alter Terraform's recorded state and outputs. Compare with a normal plan to decide whether the configuration must change. If a lock blocks you, identify its owner and wait for active work. Force-unlock only a stale lock from your failed operation after confirming the writer is gone."
+      ]
+    ],
+    "summary": "Verify the selected state before acting. Recover a verified snapshot for lost state and record address moves for bindings Terraform already manages.",
+    "practice": [
+      "Follow the recovery and move drills in labs/terraform-practice/README.md. Explain the plan before the snapshot is restored and before the moved block is added.",
+      "The missing snapshot makes Terraform propose two creates. The renamed block without a move makes Terraform propose creates and deletes. An applied move preserves both keys and a fresh plan has no changes."
+    ],
+    "quiz": [
+      "A plan shows a deletion and a creation immediately after you renamed a for_each resource label. What should you inspect first?",
+      [
+        "The provider download directory",
+        "The resource names in the Azure portal alone",
+        "Address changes and move records"
+      ],
+      2,
+      "An address change splits one intended object into old and new bindings unless you tell Terraform about the move."
+    ],
+    "extra": [
+      [
+        "State push rejects a candidate snapshot because the current destination serial is higher. What should you do?",
+        [
+          "Check for writes missing in the backup",
+          "Force the push immediately",
+          "Remove the lock file to reset the serial"
+        ],
+        0,
+        "A higher destination serial signals writes the older snapshot might not capture."
+      ],
+      [
+        "A team accepted a change made outside Terraform and wants to see just the state reconciliation. Which plan mode displays it?",
+        [
+          "-destroy",
+          "-refresh-only",
+          "-replace"
+        ],
+        1,
+        "Refresh-only mode shows state and output changes needed to reflect remote changes."
+      ]
+    ],
+    "refs": [
+      [
+        "State pull",
+        "https://developer.hashicorp.com/terraform/cli/commands/state/pull"
+      ],
+      [
+        "State push safeguards",
+        "https://developer.hashicorp.com/terraform/cli/commands/state/push"
+      ],
+      [
+        "Refactor modules",
+        "https://developer.hashicorp.com/terraform/language/modules/develop/refactoring"
+      ],
+      [
+        "State mv",
+        "https://developer.hashicorp.com/terraform/cli/commands/state/mv"
+      ],
+      [
+        "Plan modes",
+        "https://developer.hashicorp.com/terraform/cli/commands/plan#planning-modes"
+      ],
+      [
+        "State locking",
+        "https://developer.hashicorp.com/terraform/language/state/locking"
+      ]
+    ]
+  },
+  {
+    "id": "terraform-subscription-aliases",
+    "track": "Terraform",
+    "title": "Use providers across Azure subscriptions",
+    "ids": [],
+    "week": 3,
+    "intro": "Route resource operations deliberately and trace the provider configuration from root to child.",
+    "rows": [
+      [
+        "Where do separate subscription settings go?",
+        "Declare one AzureRM provider requirement. Configure separate instances of that provider in the root with explicit subscription IDs. The deployment identity needs the appropriate access in each subscription, or you can configure separate identities per provider instance. This example assumes the required Azure resource providers are already registered, so AzureRM skips automatic registration.",
+        "terraform {\n  required_providers {\n    azurerm = {\n      source  = \"hashicorp/azurerm\"\n      version = \"~> 4.0\"\n    }\n  }\n}\n\nprovider \"azurerm\" {\n  features {}\n  resource_provider_registrations = \"none\"\n  subscription_id                 = \"11111111-1111-1111-1111-111111111111\"\n}\n\nprovider \"azurerm\" {\n  alias                           = \"shared\"\n  resource_provider_registrations = \"none\"\n  subscription_id                 = \"22222222-2222-2222-2222-222222222222\"\n  features {}\n}"
+      ],
+      [
+        "How do you use the shared provider in a root resource?",
+        "Set the resource or data source's provider meta-argument to the configured alias. A resource without an explicit selection uses the module's default configuration for its provider.",
+        "data \"azurerm_resource_group\" \"dns\" {\n  provider = azurerm.shared\n  name     = \"rg-shared-dns\"\n}"
+      ],
+      [
+        "How can a child that needs one AzureRM configuration stay reusable?",
+        "Declare its AzureRM requirement and use its unaliased local provider name inside it. The caller can map that name to an aliased configuration in the root.",
+        "module \"shared_dns\" {\n  source = \"./modules/dns\"\n\n  providers = {\n    azurerm = azurerm.shared\n  }\n}"
+      ],
+      [
+        "How does a child use both subscriptions in one call?",
+        "Declare the additional local provider name using configuration_aliases in the child's required_providers block. Pass both instances explicitly from the root. Inside the child, the workload resource uses the default and a shared resource or lookup selects azurerm.shared. These fragments belong in separate modules.",
+        "# Child module's provider requirement\nterraform {\n  required_providers {\n    azurerm = {\n      source                = \"hashicorp/azurerm\"\n      configuration_aliases = [azurerm.shared]\n    }\n  }\n}\n\n# Parent module's module call\nmodule \"cross_subscription\" {\n  source = \"./modules/pair\"\n  providers = {\n    azurerm        = azurerm\n    azurerm.shared = azurerm.shared\n  }\n}"
+      ],
+      [
+        "What happens to state and provider configuration?",
+        "Aliases select provider instances within one graph. Resources in that root still share its state. Terraform retains each binding's provider configuration association for planning and destruction, so retain a configuration while managed objects still need it. Use separately initialized roots if state and deployment permissions need to be independent."
+      ]
+    ],
+    "summary": "Provider requirements identify the plugin. Root provider instances select subscriptions, and module mappings give children the configurations they need.",
+    "practice": [
+      "On paper, wire a workload resource group to subscription 1111 and a DNS group lookup to subscription 2222. Then map both providers to a child module.",
+      "The workload uses the default azurerm configuration and DNS selects azurerm.shared. Declare the child alias and pass both names in the parent module's providers map. Confirm the identity has workload write access in 1111 and lookup read access in 2222."
+    ],
+    "quiz": [
+      "A one-subscription child needs to create resources in the shared subscription. Which mapping lets it keep using its own default provider name?",
+      [
+        "azurerm = azurerm.shared",
+        "azurerm.shared = azurerm",
+        "azurerm = azurerm"
+      ],
+      0,
+      "The map key is the name the child expects, and the value is the instance configured by the caller."
+    ],
+    "extra": [
+      [
+        "A child uses both azurerm and azurerm.shared. Where does it declare the alias it expects to receive?",
+        [
+          "In terraform.tfvars",
+          "In configuration_aliases",
+          "In the Azure backend key"
+        ],
+        1,
+        "The child declares the name in its requirements and the parent supplies the matching configuration."
+      ],
+      [
+        "Two subscriptions use aliases in the same root. How many state instances does that root write to during one ordinary plan and apply?",
+        [
+          "One per provider alias",
+          "One per distinct subscription ID",
+          "One for the selected workspace"
+        ],
+        2,
+        "Aliases route provider operations. The backend and workspace determine the state for the whole root."
+      ]
+    ],
+    "refs": [
+      [
+        "Providers in modules",
+        "https://developer.hashicorp.com/terraform/language/modules/develop/providers"
+      ],
+      [
+        "Provider configuration",
+        "https://developer.hashicorp.com/terraform/language/block/provider"
+      ],
+      [
+        "AzureRM provider configuration",
+        "https://github.com/hashicorp/terraform-provider-azurerm/blob/v4.0.0/website/docs/index.html.markdown"
+      ]
+    ]
+  },
+  {
+    "id": "terraform-lifecycle-controls",
+    "track": "Terraform",
+    "title": "Predict Terraform lifecycle effects",
+    "ids": [],
+    "week": 3,
+    "intro": "Read replacement sequences and practice protection and drift rules with a disposable resource.",
+    "rows": [
+      [
+        "How does prevent_destroy affect a plan?",
+        "Terraform rejects a destroy or replacement while the resource configuration contains prevent_destroy. Removing the entire block also removes the protection for future plans. To stop managing a real object while retaining it, review a removed block with destroy = false.",
+        "resource \"terraform_data\" \"protected\" {\n  triggers_replace = var.revision\n\n  lifecycle {\n    prevent_destroy = true\n  }\n}"
+      ],
+      [
+        "When can creation before destruction help?",
+        "create_before_destroy reverses a replacement's order. Check whether the old and new objects can coexist under name, quota, routing, and capacity limits. Terraform may propagate that creation order to dependencies. Review the plan and any traffic cutover separately.",
+        "lifecycle {\n  create_before_destroy = true\n}"
+      ],
+      [
+        "What does ignore_changes cover?",
+        "Terraform uses the configured value on creation and ignores drift for the listed attributes when planning updates. Use a narrow attribute path where another controller owns an attribute and verify that the rest are still managed.",
+        "# In an AzureRM resource with a tags attribute\nlifecycle {\n  ignore_changes = [tags[\"cost_center\"]]\n}"
+      ],
+      [
+        "When would you specify replace_triggered_by?",
+        "Some objects need replacement when a related resource changes. replace_triggered_by uses managed resource or resource attribute references. To model a plain revision value as a trigger, put it in a terraform_data resource's input and refer to that resource.",
+        "resource \"terraform_data\" \"revision\" {\n  input = var.revision\n}\n\nresource \"terraform_data\" \"service\" {\n  lifecycle {\n    replace_triggered_by = [terraform_data.revision]\n  }\n}"
+      ]
+    ],
+    "summary": "Lifecycle settings change Terraform's graph or planned actions. Read the replacement sequence and confirm its operational constraints before applying.",
+    "practice": [
+      "Run the lifecycle drill in labs/terraform-practice/README.md. Apply the initial local resource, change the revision, then compare the plans under both lifecycle settings.",
+      "The revision change requires replacement. prevent_destroy rejects the plan, while create_before_destroy produces a plus-then-minus replacement. Removing the whole resource block produces a destroy plan."
+    ],
+    "quiz": [
+      "A replacement uses a globally unique name that the current object still owns. What must you check before enabling create_before_destroy?",
+      [
+        "Whether terraform fmt passed",
+        "Whether a second workspace exists",
+        "Whether names and quota allow both copies"
+      ],
+      2,
+      "The create step happens while the earlier object still exists."
+    ],
+    "extra": [
+      [
+        "A policy service owns one Azure tag. Terraform should keep managing the other tags. Which configuration fits?",
+        [
+          "ignore_changes = [tags[\"cost_center\"]]",
+          "ignore_changes = all",
+          "prevent_destroy = true"
+        ],
+        0,
+        "A specific map key limits how much drift Terraform ignores."
+      ],
+      [
+        "A resource is removed from configuration after previously using prevent_destroy. What can a new plan propose?",
+        [
+          "Only an in-place update",
+          "A planned deletion",
+          "A state move to a default address"
+        ],
+        1,
+        "The protection was part of the configuration that was removed."
+      ]
+    ],
+    "refs": [
+      [
+        "Lifecycle reference",
+        "https://developer.hashicorp.com/terraform/language/meta-arguments/lifecycle"
+      ],
+      [
+        "Removed block",
+        "https://developer.hashicorp.com/terraform/language/block/removed"
+      ],
+      [
+        "Built-in terraform_data resource",
+        "https://developer.hashicorp.com/terraform/language/resources/terraform-data"
+      ]
+    ]
+  },
+  {
+    "id": "terraform-environment-isolation",
+    "track": "Terraform",
+    "title": "Choose environment roots and CLI workspaces",
+    "ids": [],
+    "week": 3,
+    "intro": "Compare state isolation, inputs, and deployment permissions with the same reusable module.",
+    "rows": [
+      [
+        "What does a Terraform CLI workspace isolate?",
+        "A workspace selects a state instance within an initialized working directory for a supporting backend. Each workspace can manage its own resource set. Switching workspaces leaves the current configuration and configured provider identities in place."
+      ],
+      [
+        "How do you give a workspace its intended environment inputs?",
+        "Pass environment options deliberately. Creating a workspace named qa-study does not fill in var.environment. A configuration may use terraform.workspace in expressions or you can pass explicit variables. Give real resources distinct names where their scopes can collide.",
+        "terraform workspace new qa-study\nterraform plan -var=environment=qa -out=tfplan\nterraform apply tfplan\nterraform workspace select default"
+      ],
+      [
+        "What is a useful layout for development and production boundaries?",
+        "Keep small roots with separate backend settings, cloud identities, and approvals, and let both call the same versioned module. An Azure Blob key can distinguish state objects. Use access scopes such as separate containers or accounts where permissions need to differ.",
+        "infra/\n  environments/\n    dev/     # Backend and inputs for dev\n    prod/    # Backend and inputs for prod\n  modules/\n    network/"
+      ],
+      [
+        "What do you check before using a plan against a particular environment?",
+        "Verify the root directory, initialized backend, active workspace if applicable, provider subscription, intended variables, and state addresses. Keep the plan tied to its commit and deployment context. If you initialized with backend access disabled for validation, initialize the configured backend before planning."
+      ],
+      [
+        "What does workspace mean in HCP Terraform?",
+        "HCP Terraform workspaces provide separately configured working-directory contexts with their own runs, variables, and state. CLI workspaces select states from a working directory. Identify which feature the team is using before reasoning about access and deployment controls."
+      ]
+    ],
+    "summary": "Use CLI workspaces where one configuration and execution context can safely hold multiple state instances. Independently initialize roots when deployments need distinct credentials and controls.",
+    "practice": [
+      "Run the workspace drill in labs/terraform-practice/README.md. Compare state lists and output tags in default and qa-study, then identify the separate choices for the state and the input.",
+      "The workspace commands select the state and -var=environment=qa supplies an input. The QA plan starts with empty state and leaves dev state in place. Switching to default shows the original dev output."
+    ],
+    "quiz": [
+      "Production needs a different runner identity and a different backend permission boundary. Which layout provides those controls?",
+      [
+        "A different variable default in the shared workspace",
+        "Separate roots, scoped identities and state",
+        "A second provider alias in the same root"
+      ],
+      1,
+      "Separate deployment roots can have independent state access and provider identities."
+    ],
+    "extra": [
+      [
+        "You created a workspace called qa-study and the module still reports environment as dev. What should you check?",
+        [
+          "The provider version lock file",
+          "Whether terraform fmt renamed the workspace",
+          "How var.environment receives its value"
+        ],
+        2,
+        "The workspace name selects state. Your configuration or command must separately supply environment inputs."
+      ],
+      [
+        "An initialized workspace has no state and the plan proposes creating resources you expected to exist. What should you check before applying?",
+        [
+          "Root, backend key and workspace",
+          "The region configured for an unrelated provider",
+          "Whether another plan used more parallel workers"
+        ],
+        0,
+        "Those settings determine which state Terraform uses and help distinguish a fresh environment from a misdirected plan."
+      ]
+    ],
+    "refs": [
+      [
+        "Terraform CLI workspaces",
+        "https://developer.hashicorp.com/terraform/cli/workspaces"
+      ],
+      [
+        "Terraform backends",
+        "https://developer.hashicorp.com/terraform/language/backend"
+      ],
+      [
+        "Azure Blob backend",
+        "https://developer.hashicorp.com/terraform/language/backend/azurerm"
+      ],
+      [
+        "HCP Terraform workspaces",
+        "https://developer.hashicorp.com/terraform/cloud-docs/workspaces"
+      ]
+    ]
+  },
+  {
+    "id": "terraform-module-testing",
+    "track": "Terraform",
+    "title": "Test a Terraform module before deployment",
+    "ids": [],
+    "week": 3,
+    "intro": "Read and run plan, apply, and expected-failure tests against a fully local module.",
+    "rows": [
+      [
+        "What does validation establish before running tests?",
+        "A validation job checks configuration consistency with installed dependencies. Initialize using -backend=false when the job should skip a configured backend. Run a real deployment plan in a correctly initialized root with its backend and inputs.",
+        "terraform fmt -check -recursive\nterraform init -backend=false\nterraform validate"
+      ],
+      [
+        "How are tests discovered and run?",
+        "The modern Terraform test framework starts with 1.6. Put .tftest.hcl files in the root or the tests directory and define named run blocks. Use command = plan for values known at planning time and command = apply when the assertion needs applied resource values. The default test command is apply."
+      ],
+      [
+        "What is a useful plan assertion for an inventory module?",
+        "Check the exact stable keys for the enabled inputs. In the lab, the two app names belong to different networks and must both survive the transformation.",
+        "run \"default_keys\" {\n  command = plan\n\n  assert {\n    condition     = toset(keys(output.subnets)) == toset([\"hub/app\", \"spoke/app\"])\n    error_message = \"Expected one enabled app subnet in each network.\"\n  }\n}"
+      ],
+      [
+        "How do you test deliberately rejected input?",
+        "Supply the invalid input and name the checkable object in expect_failures. In the lab, a failed validation for var.environment is the expected result.",
+        "run \"reject_unknown_environment\" {\n  command = plan\n\n  variables {\n    environment = \"staging\"\n  }\n\n  expect_failures = [var.environment]\n}"
+      ],
+      [
+        "When do you need provider mocks or integration tests?",
+        "The lab's apply test uses terraform_data in separate test state and exercises the real local lifecycle. For a cloud module, plan can still read provider data. Terraform 1.7 and later supports mock_provider to exercise logic with simulated provider data. Real Azure integration tests need scoped credentials, test resources, and cleanup verification."
+      ]
+    ],
+    "summary": "Validate configuration consistency first, assert plan-time transformations in tests, and reserve applied tests for behaviors that depend on state or provider results.",
+    "practice": [
+      "From a scratch copy of labs/terraform-practice, initialize and run terraform test. Change the QA expected cost_center from shared to training, rerun, and restore the assertion.",
+      "The normal suite passes four runs. The modified QA assertion fails because QA has no override and inherits shared. The production apply run verifies a value from terraform_data output after apply."
+    ],
+    "quiz": [
+      "Which test command can reliably assert the first value of terraform_data.output after creation?",
+      [
+        "terraform fmt",
+        "A run block with command = plan",
+        "A run block with command = apply"
+      ],
+      2,
+      "The built-in resource's output is computed during apply for fresh state."
+    ],
+    "extra": [
+      [
+        "A test intentionally passes an invalid environment. What should the test assert?",
+        [
+          "The variable check via expect_failures",
+          "That terraform validate always sets the value to dev",
+          "That the provider lock file changes"
+        ],
+        0,
+        "The check should pass only when var.environment rejects the invalid value."
+      ],
+      [
+        "You want to exercise module logic while avoiding provider API calls in a unit test. Which feature can you use with Terraform 1.7 or newer?",
+        [
+          "A refresh-only production plan",
+          "A mock_provider with representative test values",
+          "An Azure CLI login with broader access"
+        ],
+        1,
+        "Provider mocks supply test data without relying on an actual resource service for the mocked provider."
+      ]
+    ],
+    "refs": [
+      [
+        "Terraform test framework",
+        "https://developer.hashicorp.com/terraform/language/tests"
+      ],
+      [
+        "Provider mocking",
+        "https://developer.hashicorp.com/terraform/language/tests/mocking"
+      ],
+      [
+        "Terraform validate",
+        "https://developer.hashicorp.com/terraform/cli/commands/validate"
+      ],
+      [
+        "Terraform test command",
+        "https://developer.hashicorp.com/terraform/cli/commands/test"
+      ]
+    ]
+  }
+]

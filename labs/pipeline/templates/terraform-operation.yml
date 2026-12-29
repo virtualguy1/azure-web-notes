@@ -1,0 +1,39 @@
+parameters:
+  - name: operation
+    type: string
+    values: [plan, apply]
+  - name: environment
+    type: string
+    values: [dev, qa, prod]
+  - name: serviceConnection
+    type: string
+
+steps:
+  - task: AzureCLI@2
+    name: terraformOperation
+    displayName: Terraform ${{ parameters.operation }} with workload identity federation
+    inputs:
+      azureSubscription: ${{ parameters.serviceConnection }}
+      scriptType: bash
+      scriptLocation: scriptPath
+      scriptPath: $(Build.SourcesDirectory)/labs/pipeline/terraform-operation.sh
+      arguments: ${{ parameters.operation }} ${{ parameters.environment }}
+      workingDirectory: $(Build.SourcesDirectory)
+      addSpnToEnvironment: true
+      visibleAzLogin: false
+    env:
+      SYSTEM_ACCESSTOKEN: $(System.AccessToken)
+      SYSTEM_OIDCREQUESTURI: $(System.OidcRequestUri)
+      TF_IN_AUTOMATION: 'true'
+      STATE_ACCOUNT: $(tfStateAccount)
+      STATE_CONTAINER: $(tfStateContainer)
+      TARGET_SUBSCRIPTION: $(tfTargetSubscription)
+      PLAN_DIR: $(Pipeline.Workspace)/nextops-plan
+      ${{ if eq(parameters.operation, 'plan') }}:
+        TF_VAR_ssh_public_key: $(tfSshPublicKey)
+        TF_VAR_admin_object_id: $(tfAdminObjectId)
+        TF_VAR_admin_upn: $(tfAdminUpn)
+        TF_VAR_client_cidr: $(tfClientCidr)
+      ${{ if eq(parameters.operation, 'apply') }}:
+        EXPECTED_PLAN_DIGEST: $(planDigest)
+        EXPECTED_CONTEXT_DIGEST: $(contextDigest)

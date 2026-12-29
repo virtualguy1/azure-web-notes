@@ -43,9 +43,9 @@
     "quiz": [
       "You see `group.tf.txt` in the root directory. What change makes Terraform read it as native configuration?",
       [
-        "Register the file in the provider block",
+        "Move it under `.terraform`",
         "Rename it to `group.tf`",
-        "Move it under `.terraform`"
+        "Register the file in the provider block"
       ],
       1,
       "Terraform reads native configuration from `.tf` files at the module directory level."
@@ -71,6 +71,18 @@
     "fix": [
       "Session 027 lists storage account replication as an optional example.",
       "Check the AzureRM schema for the version you use. The replication type is a required argument for the azurerm_storage_account resource in AzureRM 4."
+    ],
+    "extra": [
+      [
+        "Which identifier goes in a reference to a resource declared as azurerm_resource_group with local label lab?",
+        [
+          "rg-study-lab.centralindia",
+          "azurerm_resource_group.lab",
+          "resource_group.rg-study-lab"
+        ],
+        1,
+        "Type and local label form the root resource address. The Azure name is a separate attribute."
+      ]
     ]
   },
   {
@@ -98,7 +110,7 @@
       ],
       [
         "Where do Azure identity and subscription selection come from?",
-        "Azure CLI sign-in is one local AzureRM authentication option. AzureRM 4 requires an explicit subscription ID for planning and applying, for example via `ARM_SUBSCRIPTION_ID`. Confirm the target with `az account show` and use a scoped workload identity for CI."
+        "Azure CLI sign-in is one local AzureRM authentication option. AzureRM 4 requires an explicit subscription ID for planning and applying, for example via `ARM_SUBSCRIPTION_ID`. Check the Azure CLI context with `az account show`, then verify the provider’s configured subscription ID. Use a scoped workload identity for CI."
       ],
       [
         "What does a version constraint permit?",
@@ -117,9 +129,9 @@
     "quiz": [
       "CI keeps using the locked AzureRM release even though a newer one satisfies the constraint. Which action intentionally updates the selection?",
       [
-        "Delete the Azure state blob",
-        "Create a new Azure subscription",
-        "Run `terraform init -upgrade` and review the lockfile diff"
+        "Run terraform init -reconfigure",
+        "Refresh only the remote state",
+        "Run terraform init -upgrade and review the lock file"
       ],
       2,
       "Ordinary initialization reuses compatible locked provider versions. An upgrade asks Terraform to choose again within the constraints."
@@ -145,6 +157,18 @@
     "fix": [
       "Session 032 describes provider discovery as a search for provider blocks.",
       "Terraform gathers provider dependencies from the configuration and declared requirements. Provider blocks configure plugin instances. Initialization installs packages and records selections."
+    ],
+    "extra": [
+      [
+        "Which version meets the constraint ~> 4.0?",
+        [
+          "4.15.2",
+          "5.0.0",
+          "3.99.9"
+        ],
+        0,
+        "The two-component constraint allows 4.x releases below 5.0."
+      ]
     ]
   },
   {
@@ -168,17 +192,17 @@
       ],
       [
         "What do formatting and validation tell you?",
-        "`terraform fmt` normalizes source formatting. `terraform validate` checks syntax and internal consistency using initialized modules and providers. Validation can succeed before a plan discovers Azure permissions, policy, or API problems.",
+        "`terraform fmt` normalizes source formatting. `terraform validate` checks syntax and internal consistency using initialized modules and providers. Use this sequence for a validation-only job. It skips initialization of any configured backend. Validation can succeed before a plan discovers Azure permissions, policy, or API problems.",
         "terraform fmt -check\nterraform init -backend=false\nterraform validate"
       ],
       [
         "What does a normal plan inspect?",
-        "Terraform normally reads current objects through the provider using the state bindings. It compares the resulting view with configuration and proposes creates, updates, deletes, or replacements. A plan alone leaves infrastructure unchanged."
+        "Terraform normally reads current objects through the provider using the state bindings. It compares the resulting view with configuration and proposes creates, updates, deletes, or replacements. Applying the plan executes the proposed resource actions. During planning, AzureRM 4 can register Azure resource providers, depending on its configuration."
       ],
       [
         "How do you apply the exact planned actions?",
-        "Plain `terraform apply` creates a new plan and normally prompts for approval. Generate a saved plan with `-out`, review it, then supply it to `terraform apply` to execute that plan. Treat the plan file as sensitive and regenerate it if its state basis becomes stale.",
-        "terraform plan -out=tfplan\nterraform show tfplan\nterraform apply tfplan"
+        "Plain `terraform apply` creates a new plan and normally prompts for approval. Initialize the configured backend with `terraform init` and any required backend settings before planning. Generate a saved plan with `-out`, review it, then supply it to `terraform apply` to execute that plan. Treat the plan file as sensitive and regenerate it if its state basis becomes stale.",
+        "terraform init\nterraform plan -out=tfplan\nterraform show tfplan\nterraform apply tfplan"
       ],
       [
         "What do the major symbols in a plan mean?",
@@ -196,11 +220,11 @@
       "Review the saved plan for one add at terraform_data.practice. Apply the saved file, then run terraform state list and a new plan. The address appears in local state and the second plan reports no changes."
     ],
     "quiz": [
-      "A configuration passed `terraform validate`, but Azure Policy might block a new resource. What does the successful check establish?",
+      "A configuration passed terraform validate, but Azure Policy might block a new resource. What does the successful check establish?",
       [
-        "Its Terraform configuration is syntactically valid and internally consistent",
-        "Azure has approved the resource",
-        "The next apply is guaranteed to succeed"
+        "Configuration is internally valid",
+        "Apply needs no further permissions",
+        "Policy will allow the deployment"
       ],
       0,
       "Validation checks configuration shape and consistency. Azure policy and deployment behavior depend on the actual run."
@@ -225,11 +249,27 @@
       [
         "Built-in terraform_data resource",
         "https://developer.hashicorp.com/terraform/language/resources/terraform-data"
+      ],
+      [
+        "AzureRM 4 provider registration",
+        "https://github.com/hashicorp/terraform-provider-azurerm/blob/v4.0.0/website/docs/index.html.markdown#resource-provider-registrations"
       ]
     ],
     "fix": [
       "Session 037 uses an apply formula that assumes planning and approval always happen within apply.",
       "Plain apply generates a plan. With a saved plan argument, Terraform executes the saved plan."
+    ],
+    "extra": [
+      [
+        "A PR validates using init -backend=false. The first trusted plan uses a remote backend. What comes first?",
+        [
+          "Run validate a second time",
+          "Run fmt against the plan file",
+          "Initialize the real backend"
+        ],
+        2,
+        "Validation can skip backend access. Planning against that backend needs initialization and credentials."
+      ]
     ]
   },
   {
@@ -324,6 +364,18 @@
     "fix": [
       "Session 034 describes plan as a comparison between only the code and stored state.",
       "By default Terraform asks the provider to read managed objects during planning, which is how a normal plan can detect out-of-band edits and deletions."
+    ],
+    "extra": [
+      [
+        "A teammate changed a managed tag in the portal. Which plan previews only a state reconciliation?",
+        [
+          "plan -destroy",
+          "plan -refresh-only",
+          "plan -refresh=false"
+        ],
+        1,
+        "Refresh-only previews state and root output changes. It leaves the desired configuration intact."
+      ]
     ]
   },
   {
@@ -369,11 +421,11 @@
     "quiz": [
       "The account tries to create before its resource group because both arguments used a literal group name. Which edit provides the missing edge?",
       [
-        "Move the storage account into a file named `zzz.tf`",
-        "Run a second initialize",
-        "Use the managed resource group's `.name` in `resource_group_name`"
+        "Sort file names into deployment order",
+        "Reference the group’s name attribute",
+        "Set CLI parallelism to a single task"
       ],
-      2,
+      1,
       "Terraform tracks direct resource references even when the resulting name is easy to predict."
     ],
     "refs": [
@@ -393,6 +445,18 @@
     "fix": [
       "Session 038 calls all explicit dependencies external dependencies.",
       "Explicit describes how the dependency is declared. Both implicit and explicit edges can connect objects in the same root configuration."
+    ],
+    "extra": [
+      [
+        "The API needs an authorization grant that its arguments never reference. How can you express the hidden ordering?",
+        [
+          "Place the grant in 00-roles.tf",
+          "Declare a narrow depends_on edge",
+          "Reduce provider parallelism"
+        ],
+        1,
+        "An explicit edge records a genuine hidden dependency. Also allow for authorization propagation time."
+      ]
     ]
   },
   {
@@ -443,11 +507,11 @@
     "quiz": [
       "You changed from local state to Azure Blob and want to move existing bindings. Which option tells Terraform to copy them?",
       [
-        "`terraform init -migrate-state`",
         "`terraform init -reconfigure`",
+        "`terraform init -migrate-state`",
         "`terraform init -upgrade`"
       ],
-      0,
+      1,
       "Migration copies existing state into the configured destination. Reconfigure starts from the current configuration without copying state."
     ],
     "refs": [
@@ -471,6 +535,18 @@
     "fix": [
       "Session 039 describes a plain init as the command to migrate all existing state.",
       "Use terraform init -migrate-state after changing the backend and confirm the expected addresses. A distinct reconfigure mode does not migrate existing state."
+    ],
+    "extra": [
+      [
+        "The lease holder is still applying changes. What should another run do?",
+        [
+          "Wait with a lock timeout",
+          "Disable backend locking",
+          "Force release the active lease"
+        ],
+        0,
+        "Wait for a legitimate writer. Force-unlock is only for a confirmed abandoned lock from your operation."
+      ]
     ]
   },
   {
@@ -539,6 +615,18 @@
     "fix": [
       "Session 041 places variable defaults ahead of terraform.tfvars.",
       "Defaults have the lowest precedence. Terraform automatically loads terraform.tfvars, and the last applicable explicit CLI flag takes precedence over automatically loaded files."
+    ],
+    "extra": [
+      [
+        "A CLI variable and TF_VAR_region disagree. Which value reaches a root input of the same name?",
+        [
+          "The explicit CLI value",
+          "The declared default",
+          "The environment variable"
+        ],
+        0,
+        "An explicit -var value overrides the environment and defaults for local CLI use."
+      ]
     ]
   },
   {
@@ -583,13 +671,13 @@
       "Use `list(string)`, `set(string)`, and `map(object({size = string, disk_tier = string}))` respectively. The VM keys identify instances and each object can carry a consistent schema."
     ],
     "quiz": [
-      "The input has named VMs, and each VM needs a numeric disk size and a boolean flag. Which type fits?",
+      "Which type models VMs keyed by name with a numeric disk_gb and Boolean backup field?",
       [
-        "`list(string)`",
-        "`map(string)`",
-        "`map(object({disk_gb = number, backup = bool}))`"
+        "map(object({disk_gb = string, backup = number}))",
+        "map(object({disk_gb = number, backup = bool}))",
+        "list(object({disk_gb = number, backup = bool}))"
       ],
-      2,
+      1,
       "The outer map provides names and the object preserves the type of each attribute."
     ],
     "refs": [
@@ -609,6 +697,18 @@
     "fix": [
       "Session 047 describes structured storage settings as a nested map.",
       "Use map of objects when each item has named fields with their own types. Use map of maps when every inner value has a shared element type."
+    ],
+    "extra": [
+      [
+        "What happens to duplicate items when a list of strings becomes a set?",
+        [
+          "Their indices are retained",
+          "Conversion always fails",
+          "Duplicate string values collapse"
+        ],
+        2,
+        "A set has unique members and no positional indexing."
+      ]
     ]
   },
   {
@@ -654,11 +754,11 @@
     "quiz": [
       "Removing the second element from a configuration list shifted the third item's indexed resource. Which approach gives items stable names?",
       [
-        "Key a map by logical name and use `for_each`",
         "Keep `count` and rename the source file",
-        "Sort the list by position before planning"
+        "Sort the list by position before planning",
+        "Key a map by logical name and use `for_each`"
       ],
-      0,
+      2,
       "A map uses persistent string keys as identity. Positional indices can point to different items as the list changes."
     ],
     "refs": [
@@ -678,6 +778,18 @@
     "fix": [
       "Session 046 uses one block equals one cloud resource alongside loop examples.",
       "An ordinary resource block declares a managed resource, and count or for_each expands it to multiple independently addressed instances."
+    ],
+    "extra": [
+      [
+        "A for_each map key comes from a newly created resource ID. Why might the plan fail?",
+        [
+          "Instance keys are unknown",
+          "Maps cannot drive resource creation",
+          "Every value has to be a string"
+        ],
+        0,
+        "Use stable keys known at plan time. Computed IDs can remain in the map values."
+      ]
     ]
   },
   {
@@ -723,11 +835,11 @@
     "quiz": [
       "You are moving a root-level subnet into a child module with the same Azure settings. Which additional action can preserve its binding?",
       [
-        "Clear the backend container",
-        "Record the old and new Terraform addresses in a `moved` block",
-        "Create a second copy of the subnet first"
+        "Change only the module source path",
+        "Rename the Azure subnet to match",
+        "Record both addresses in a moved block"
       ],
-      1,
+      2,
       "The module path forms part of the instance address. A moved block communicates the address change to Terraform."
     ],
     "refs": [
@@ -747,6 +859,18 @@
         "Azure Verified Modules seed repository",
         "https://github.com/Azure/terraform-azurerm-avm-template"
       ]
+    ],
+    "extra": [
+      [
+        "A child network module creates a subnet. How should the caller get its ID?",
+        [
+          "A shared variable default",
+          "A sibling local value",
+          "A child output"
+        ],
+        2,
+        "The child explicitly exposes outputs. The caller references module.name.output."
+      ]
     ]
   },
   {
@@ -762,7 +886,7 @@
     "rows": [
       [
         "What is the dependency chain for these VMs?",
-        "A NIC's IP configuration requires a subnet ID and can optionally reference a public IP ID. The VM references NIC IDs and also needs compute settings such as size, image, disk, and admin access. A frontend and backend VM can use different subnet and exposure rules."
+        "A NIC's IPv4 IP configuration requires a subnet ID and can optionally reference a public IP ID. The VM references NIC IDs and also needs compute settings such as size, image, disk, and admin access. A frontend and backend VM can use different subnet and exposure rules."
       ],
       [
         "When should you look up the subnet?",
@@ -790,11 +914,11 @@
     "quiz": [
       "What does deleting an `azurerm_subnet` data source from configuration do to the Azure subnet?",
       [
-        "Deletes it at the next apply",
-        "Removes every VM in that subnet",
-        "Stops that lookup while consumers still need valid subnet IDs"
+        "Stops the lookup, leaving the subnet intact",
+        "Detaches every dependent NIC",
+        "Destroys the external subnet"
       ],
-      2,
+      0,
       "A data source has read semantics. A consumer still needs another valid input if it previously referenced the lookup."
     ],
     "refs": [
@@ -817,6 +941,18 @@
       [
         "Azure Verified VM module source",
         "https://github.com/Azure/terraform-azurerm-avm-res-compute-virtualmachine"
+      ]
+    ],
+    "extra": [
+      [
+        "A managed NIC needs a subnet maintained by another team. What can read its ID without taking ownership?",
+        [
+          "Subnet resource block",
+          "Network import block",
+          "Subnet data source"
+        ],
+        2,
+        "Use a data lookup with the right names, scope and permission. Import establishes management ownership."
       ]
     ]
   },
@@ -860,11 +996,11 @@
     "quiz": [
       "A sensitive output appears redacted and the password came from Key Vault. Which file may still contain it?",
       [
-        "Terraform state",
         "The provider checksum lockfile",
-        "Only a checked-in tfvars file"
+        "Only a checked-in tfvars file",
+        "Terraform state"
       ],
-      0,
+      2,
       "The sensitive flag controls standard output display. The ordinary Key Vault data source warns that its value is retained in raw state."
     ],
     "refs": [
@@ -884,6 +1020,18 @@
     "fix": [
       "Session 071 describes the Key Vault password as read into memory during provisioning.",
       "The ordinary Key Vault secret data source also persists the value in raw Terraform state. Saved plans and inputs to resource arguments can retain secrets too."
+    ],
+    "extra": [
+      [
+        "What does a normal sensitive variable guarantee in Terraform?",
+        [
+          "Encryption of the state blob",
+          "Redaction in ordinary CLI output",
+          "Omission from every saved plan"
+        ],
+        1,
+        "Sensitive values may be retained. Protect the backend and restrict plan access separately."
+      ]
     ]
   },
   {
@@ -927,9 +1075,9 @@
     "quiz": [
       "A PR passes every static scan. Which statement can the reviewer rely on?",
       [
-        "Every resource will be secure after deployment",
+        "The estimated cloud bill is guaranteed",
         "The enabled rules returned no blocking findings",
-        "The estimated cloud bill is guaranteed"
+        "Every resource will be secure after deployment"
       ],
       1,
       "Scan coverage depends on the enabled rules and the available input. Plan review and runtime controls are still relevant."
@@ -963,6 +1111,18 @@
     "fix": [
       "Session 074 equates passing scans with zero vulnerable resources and describes cost as exact.",
       "Scanners report findings within enabled rules and available input. Cost forecasts depend on pricing, usage, and other assumptions."
+    ],
+    "extra": [
+      [
+        "A deployment needs to check whether an NSG permits any source. What is the best fit?",
+        [
+          "Secret-pattern scanner",
+          "IaC configuration scanner",
+          "Terraform formatter"
+        ],
+        1,
+        "A policy or IaC scanner can flag overly broad inbound rules. Review its scope and exceptions."
+      ]
     ]
   }
 ]

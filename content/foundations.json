@@ -52,12 +52,24 @@
     "quiz": [
       "A script uses Bash arrays but fails when started with sh. What should you inspect first?",
       [
-        "The terminal font",
-        "The shell interpreter and invocation",
-        "The distribution logo"
+        "Your terminal encoding",
+        "The selected shell interpreter",
+        "Your terminal emulator"
       ],
       1,
       "The invoked shell determines supported syntax. Explicitly invoking sh can bypass the Bash shebang."
+    ],
+    "extra": [
+      [
+        "A fresh Ubuntu SSH session opens in the wrong lab. Which check confirms where your commands run?",
+        [
+          "history and env",
+          "pwd and ls -a",
+          "hostname and whoami"
+        ],
+        2,
+        "A path or familiar command history can occur on multiple machines. Check the host and account together."
+      ]
     ]
   },
   {
@@ -114,12 +126,24 @@
     "quiz": [
       "A user can list the names in a directory but cannot open its readable files. Which directory permission might be missing?",
       [
+        "Read",
         "Execute",
-        "Write",
-        "Read"
+        "Write"
       ],
-      0,
+      1,
       "Directory execute allows lookup and traversal. File read permission alone cannot get a process through the parent."
+    ],
+    "extra": [
+      [
+        "From /srv/api/live, where does ../config/app.ini point without symlinks?",
+        [
+          "/srv/api/config/app.ini",
+          "/srv/config/app.ini",
+          "/srv/api/live/config/app.ini"
+        ],
+        0,
+        "One parent step removes live before config is appended."
+      ]
     ]
   },
   {
@@ -175,12 +199,24 @@
     "quiz": [
       "You want only failed lines in an existing log. Which command preserves the file?",
       [
-        "printf failed > app.log",
+        "touch app.log",
         "grep -i failed app.log",
-        "touch app.log"
+        "printf failed > app.log"
       ],
       1,
       "grep reads and filters matching lines. Redirection with > can truncate the log, and touch changes timestamps."
+    ],
+    "extra": [
+      [
+        "Local NGINX returns 502. An upstream refusal appears in its log. Which evidence should you collect first?",
+        [
+          "TLS expiry on the client",
+          "Public DNS TTL records",
+          "Listeners on the API host"
+        ],
+        2,
+        "A refusal points to the upstream port or listener. Compare ss output with the proxy target."
+      ]
     ]
   },
   {
@@ -239,12 +275,24 @@
     "quiz": [
       "A front end has three replicas and a single database. What establishes end-to-end availability?",
       [
-        "A larger front-end VM",
-        "A longer sprint",
-        "A failure test covering database recovery and app reconnection"
+        "Test recovery through the API and database",
+        "Check the web server uptime",
+        "Load test the front end alone"
       ],
-      2,
+      0,
       "Replicas only help the component they duplicate. The user journey still depends on the data tier."
+    ],
+    "extra": [
+      [
+        "Which low-level design detail helps reproduce an app connection failure?",
+        [
+          "The source subnet and allowed port",
+          "The business owner and customers",
+          "The product roadmap and milestones"
+        ],
+        0,
+        "Concrete traffic parameters let another engineer test the same flow."
+      ]
     ]
   }
 ]

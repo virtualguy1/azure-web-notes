@@ -1,0 +1,26 @@
+trigger: none
+pr: none
+
+parameters:
+  - name: environment
+    type: string
+    default: dev
+    values: [dev, qa, prod]
+  - name: action
+    displayName: Terraform operation
+    type: string
+    default: validate
+    values: [validate, plan, apply]
+
+pool:
+  vmImage: ubuntu-24.04
+
+extends:
+  template: templates/terraform-stages.yml
+  parameters:
+    environment: ${{ parameters.environment }}
+    action: ${{ parameters.action }}
+    configGroup: nextops-${{ parameters.environment }}-config
+    planConnection: nextops-${{ parameters.environment }}-plan-wif
+    applyConnection: nextops-${{ parameters.environment }}-apply-wif
+    deploymentEnvironment: nextops-${{ parameters.environment }}

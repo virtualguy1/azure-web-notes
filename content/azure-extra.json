@@ -1,0 +1,1110 @@
+[
+  {
+    "id": "entra-lifecycle-lab",
+    "track": "Azure",
+    "week": 1,
+    "title": "Onboard, invite and offboard identities",
+    "ids": [
+      16,
+      20
+    ],
+    "intro": "Follow a cloud-only employee and a B2B guest through provisioning and removal in a test tenant.",
+    "rows": [
+      [
+        "Prepare isolated identities",
+        "Use a sandbox workforce tenant, a non-admin test member and an external test mailbox you control. User Administrator can create cloud-only users and manage these test accounts. Guest Inviter can invite where external collaboration settings permit. Use a separate operator with permission to assign Azure roles for the optional resource-group check."
+      ],
+      [
+        "Create the employee",
+        "In the Entra admin center open Entra ID > Users > New user > Create new user. Choose a verified tenant domain, name the account lab-employee, use a temporary password and set Usage location. Sign in in a separate browser profile, complete the first-sign-in password change and verify User type is Member."
+      ],
+      [
+        "Invite and validate the guest",
+        "Choose New user > Invite external user. Redeem with the controlled mailbox in a separate browser profile and verify the invitation was accepted. Create an assigned security group for the pilot, add the guest and grant it Reader on an empty lab resource group. In the guest session switch to the resource tenant and verify the group can be viewed."
+      ],
+      [
+        "Rehearse offboarding and recovery",
+        "Block sign-in for the member, revoke sessions from the user blade, remove pilot access and check group membership and direct assignments. Existing access tokens can remain valid until expiry or service-side enforcement. Delete the member, restore from Deleted users within 30 days and check enabled status, memberships and access before any reactivation."
+      ],
+      [
+        "Remove the pilot",
+        "Remove the lab role assignment, delete the group, delete both test users and remove the empty lab resource group. The directory-only workflow needs no Azure compute. Follow the lab tenant license terms for any features it already uses."
+      ]
+    ],
+    "summary": "Verify who authenticates the identity, which tenant holds the account and which assignments actually grant access.",
+    "practice": [
+      "The guest redeemed an invitation and can sign in, but cannot see the pilot group’s Azure resource group. Demonstrate what you would check.",
+      "Check the selected directory, accepted invitation, assigned security group membership, group Reader scope and propagation. In the guest profile confirm the correct tenant and retry."
+    ],
+    "quiz": [
+      "A supplier has accepted its B2B invitation, but Azure reports no access to the project. What grants the missing permission?",
+      [
+        "Reset the supplier’s password in the resource tenant",
+        "Assign an Azure role at the project resource scope",
+        "Change the guest to a Member account"
+      ],
+      1,
+      "Redeeming an invitation establishes the resource-tenant identity. Azure RBAC grants access to the project."
+    ],
+    "extra": [
+      [
+        "An employee is being offboarded and still has a live browser session. What should the operator do first?",
+        [
+          "Delete only the employee’s usage location",
+          "Wait for the Deleted users retention interval",
+          "Block sign-in, revoke sessions and review active access"
+        ],
+        2,
+        "Block new sign-ins and invalidate refresh sessions early, then check residual access and token behavior."
+      ]
+    ],
+    "refs": [
+      [
+        "Create, invite and delete users",
+        "https://learn.microsoft.com/en-us/entra/fundamentals/how-to-create-delete-users"
+      ],
+      [
+        "Revoke user access",
+        "https://learn.microsoft.com/en-us/entra/identity/users/users-revoke-access"
+      ]
+    ]
+  },
+  {
+    "id": "entra-groups-licensing-sspr-lab",
+    "track": "Azure",
+    "week": 1,
+    "title": "Dynamic groups, licensing and password reset",
+    "ids": [
+      20
+    ],
+    "intro": "Provision a test user from an attribute rule and exercise a scoped self-service reset.",
+    "rows": [
+      [
+        "Check prerequisites",
+        "Use two cloud-only, non-admin test users in a workforce sandbox with the required licenses. Dynamic user membership requires enough P1-equivalent licenses for the unique users covered. Confirm the SSPR feature entitlement for each pilot user and available product seats. Use Groups Administrator for group management, License Administrator for license assignments and Authentication Policy Administrator for the authentication and reset settings."
+      ],
+      [
+        "Set the membership rule",
+        "Set both users’ usage location. Set Department to SSPR-Lab only on the first account. In Entra ID > Groups > New group, choose Security and Dynamic User. Save this rule and wait for processing. Confirm the first user appears under Members and the second stays outside the group.",
+        "(user.department -eq \"SSPR-Lab\") -and (user.userType -eq \"Member\")"
+      ],
+      [
+        "Assign and verify a product license",
+        "In Microsoft 365 admin center go to Billing > Licenses, select a product with a test seat and assign it to the dynamic group from the Groups tab. Verify the covered user’s license source and group processing status. Check available seats, usage location and conflicting service plans if processing reports an error. Remove any direct lab license before testing whether group membership controls entitlement."
+      ],
+      [
+        "Pilot password reset",
+        "Use a separate assigned security group containing only the first user for the SSPR pilot. In Entra ID > Password reset > Properties choose Selected and select the pilot group. Use Authentication methods > Policies to enable suitable methods for the pilot under the tenant’s supported configuration. Register the first user at https://aka.ms/ssprsetup and test a reset at https://aka.ms/sspr in a private session. Verify sign-in with the new password and check the password reset audit event."
+      ],
+      [
+        "Check removal and clean up",
+        "Change the first user’s Department, wait for dynamic membership and licensing to reprocess, then verify the group-sourced entitlement was removed. Restore the lab tenant’s original SSPR and authentication method settings, remove the test product assignment and delete the groups and users. License and trial terms determine cost."
+      ]
+    ],
+    "summary": "User attributes drive dynamic membership, group membership can drive product licensing and the SSPR scope controls who can reset.",
+    "practice": [
+      "A new pilot user is in the dynamic group but the license tile shows an error and the reset portal rejects them. Trace both paths.",
+      "Investigate the product and service-plan error independently of SSPR. Check usage location, seats and processing, then confirm the password reset scope, entitlement and registration for the pilot user."
+    ],
+    "quiz": [
+      "A user’s department changed and their old group-based license remains for a short time. What should you check?",
+      [
+        "The recovery vault retention period",
+        "Whether the subscription has a delete lock",
+        "Group and license processing status"
+      ],
+      2,
+      "Attribute changes must be processed into membership changes before group-based licensing updates."
+    ],
+    "extra": [
+      [
+        "A licensed pilot member cannot finish SSPR. Which evidence best narrows the cause?",
+        [
+          "SSPR scope and registered methods",
+          "The VM’s effective route table",
+          "The user’s Azure RBAC Reader assignment"
+        ],
+        0,
+        "The reset requires both policy eligibility and enough registered methods permitted by the tenant."
+      ]
+    ],
+    "refs": [
+      [
+        "Dynamic membership rules",
+        "https://learn.microsoft.com/en-us/entra/identity/users/groups-dynamic-membership"
+      ],
+      [
+        "Group license assignments",
+        "https://learn.microsoft.com/en-us/entra/identity/users/licensing-groups-assign"
+      ],
+      [
+        "SSPR licensing",
+        "https://learn.microsoft.com/en-us/entra/identity/authentication/concept-sspr-licensing"
+      ],
+      [
+        "Enable a pilot for SSPR",
+        "https://learn.microsoft.com/en-us/entra/identity/authentication/tutorial-enable-sspr"
+      ]
+    ]
+  },
+  {
+    "id": "azure-tag-remediation-lab",
+    "track": "Azure",
+    "week": 1,
+    "title": "Remediate existing resources with Azure Policy",
+    "ids": [],
+    "intro": "Make a resource compliant with a tag policy and trace the identity that performs the update.",
+    "rows": [
+      [
+        "Create a controlled test case",
+        "Use a disposable resource group and a small general-purpose v2 Standard LRS storage account without a CostCenter tag. Add CostCenter=Lab to the resource group. The tag on the resource group provides the source value for the exercise."
+      ],
+      [
+        "Assign the modify policy",
+        "In Policy > Definitions find the built-in Inherit a tag from the resource group if missing. Assign it at the test resource group with tag name CostCenter. On Remediation, select a system-assigned managed identity and pick its location. Use an operator with policy assignment permissions and role assignment permissions at the scope, such as Owner of the lab resource group. Leave the option to create a remediation task unchecked for the first pass."
+      ],
+      [
+        "Observe and repair",
+        "Open Policy > Compliance and wait for the assignment to report the existing account as noncompliant. In Remediation create a task for the assignment. Select Re-evaluate resource compliance if needed, wait for success and confirm that CostCenter=Lab appears on the account. Inspect the remediation deployment and the assignment identity’s roles under IAM."
+      ],
+      [
+        "Prove what happened",
+        "Create a second supported test resource without the tag and inspect its tags after provisioning. Compare how the policy handles a new request with how the remediation task handled the older account. If remediation fails with authorization errors, check the managed identity and the definition’s required roles."
+      ],
+      [
+        "Clean up",
+        "Delete the assignment and any explicitly granted role on its managed identity, then delete the lab group and both test resources. Azure Policy evaluation for Azure resources is available without a separate charge. The deployed resources can incur charges."
+      ]
+    ],
+    "summary": "The assignment identity makes remediation changes. The compliance record explains which resources matched the policy.",
+    "practice": [
+      "Explain why an updated policy assignment recorded noncompliance for an existing untagged account but did not update it immediately.",
+      "Review the policy effect, the assignment scope and the remediation job. A modify assignment can correct incoming requests, and a remediation task applies the change to resources that already exist."
+    ],
+    "quiz": [
+      "The remediation task reports an authorization failure even though its creator is Owner. Which permission should be inspected?",
+      [
+        "The tenant’s user reset policy",
+        "The account’s blob anonymous access setting",
+        "The assignment identity’s RBAC scope"
+      ],
+      2,
+      "The remediation job uses the assignment identity for the resource update."
+    ],
+    "extra": [
+      [
+        "There are hundreds of existing resources missing a cost tag, which is already set on their groups. Which action applies it to matching existing resources?",
+        [
+          "Assign a modify policy, then start a remediation task",
+          "Switch the governance assignment to audit only",
+          "Add a Reader assignment to each resource group"
+        ],
+        0,
+        "A tag-inheritance modify policy plus a remediation task applies the resource change."
+      ]
+    ],
+    "refs": [
+      [
+        "Remediate noncompliant resources",
+        "https://learn.microsoft.com/en-us/azure/governance/policy/how-to/remediate-resources"
+      ],
+      [
+        "Modify effect",
+        "https://learn.microsoft.com/en-us/azure/governance/policy/concepts/effect-modify"
+      ]
+    ]
+  },
+  {
+    "id": "azure-custom-role-lab",
+    "track": "Azure",
+    "week": 1,
+    "title": "Build and verify a custom Azure role",
+    "ids": [
+      18,
+      19
+    ],
+    "intro": "Give a test operator the ability to read and restart one VM without granting a broader compute role.",
+    "rows": [
+      [
+        "Create a narrowly scoped definition",
+        "Use a disposable resource group containing a VM and a non-admin test identity with no inherited access. Replace SCOPE and OBJECT_ID. Use an administrator with roleDefinitions/write at the assignable scope and roleAssignments/write where the role is assigned. Save the definition as vm-restart.json. The VM and disks can incur charges.",
+        "{\"Name\":\"Lab VM Restart Operator\",\"IsCustom\":true,\"Description\":\"Read and restart sandbox VMs\",\"Actions\":[\"Microsoft.Compute/virtualMachines/read\",\"Microsoft.Compute/virtualMachines/restart/action\"],\"NotActions\":[],\"DataActions\":[],\"NotDataActions\":[],\"AssignableScopes\":[\"SCOPE\"]}"
+      ],
+      [
+        "Create the definition and assign on one VM",
+        "Run these Bash commands as the administrator. Fill in your resource group, VM name and test user object ID. Use the VM ID for the grant and the resource group ID for SCOPE in the JSON.",
+        "SCOPE=$(az group show -n \"$RG\" --query id -o tsv)\nVM_ID=$(az vm show -g \"$RG\" -n \"$VM\" --query id -o tsv)\naz role definition create --role-definition vm-restart.json\naz role assignment create --role \"Lab VM Restart Operator\" --assignee-object-id \"$OBJECT_ID\" --assignee-principal-type User --scope \"$VM_ID\""
+      ],
+      [
+        "Test the action boundary",
+        "After propagation, use a separate CLI sign-in as the operator and set the sandbox subscription. Run the read and restart against the test VM by ID. Inspect the role definition to verify that virtualMachines/write and delete are absent. For a negative test attempt to apply a harmless tag to the test VM and expect AuthorizationFailed. If it succeeds, inspect inherited assignments.",
+        "az vm show --ids \"$VM_ID\" --query name -o tsv\naz vm restart --ids \"$VM_ID\"\naz vm update --ids \"$VM_ID\" --set tags.RoleTest=unexpected"
+      ],
+      [
+        "Remove access before deletion",
+        "Switch back to the admin, delete the role assignment, remove the custom role definition and delete the test resource group. AssignableScopes makes the definition available at that scope and its descendants. An assignment is what grants access there."
+      ]
+    ],
+    "summary": "A custom role lists actions and where it is available. The role assignment identifies the principal and actual scope.",
+    "practice": [
+      "The test operator can restart a second VM even though the custom assignment references only the first VM. Find the cause.",
+      "Check role assignments at the second VM and its ancestors, including indirect grants through groups. Azure RBAC combines applicable allows. Check the operation and principal in Activity Log."
+    ],
+    "quiz": [
+      "A role with NotActions excluding VM deletion is assigned alongside a second role that permits VM deletion. What is the result?",
+      [
+        "NotActions creates a deny assignment",
+        "The other role permits deletion",
+        "The roles cancel each other out"
+      ],
+      1,
+      "NotActions subtracts from the actions supplied by that definition. Other role assignments can still allow the operation."
+    ],
+    "extra": [
+      [
+        "A custom role is available for a resource group but its operator should restart only vm-a. Where do you assign it?",
+        [
+          "On the resource group",
+          "At the management group",
+          "On vm-a"
+        ],
+        2,
+        "The VM resource is the narrowest assignment scope for this operation."
+      ]
+    ],
+    "refs": [
+      [
+        "Custom roles",
+        "https://learn.microsoft.com/en-us/azure/role-based-access-control/custom-roles"
+      ],
+      [
+        "Create custom roles with Azure CLI",
+        "https://learn.microsoft.com/en-us/azure/role-based-access-control/custom-roles-cli"
+      ]
+    ]
+  },
+  {
+    "id": "entra-pim-access-reviews-lab",
+    "track": "Azure",
+    "week": 1,
+    "title": "Just-in-time roles and guest access reviews",
+    "ids": [],
+    "intro": "Exercise PIM activation and remove a guest’s temporary team membership after a review.",
+    "rows": [
+      [
+        "Prepare a test tenant",
+        "Use a workforce sandbox with Entra ID P2 or applicable ID Governance licensing for the planned PIM and review features. Check reviewer and guest entitlement rules before creating the review. Use Owner or User Access Administrator for PIM on the lab resource group and an appropriate group review administrator such as Identity Governance Administrator. Use test accounts without inherited rights."
+      ],
+      [
+        "Assign and activate a scoped role",
+        "In Entra ID > ID Governance > Privileged Identity Management > Azure resources find the lab group. Under Roles, add the non-admin pilot user as eligible for Contributor with an expiry. In the role settings require MFA and justification and limit maximum activation duration. Use My roles > Azure resources as the pilot to activate for one hour and provide a ticket reference. Verify IAM shows an active assignment."
+      ],
+      [
+        "Compare before and after",
+        "Attempt an update to a disposable tag on a test resource before activation, after activation and after deactivation. Use a fresh session after each transition if the app caches access. Inspect activation history and record the request, decision and expiry. Restore the tag as the operator."
+      ],
+      [
+        "Review guest group access",
+        "Use an assigned security group with one test guest and one internal member. Under Identity Governance > Access reviews create a one-time review of the group, scope to guest users only and choose a test reviewer. Keep automatic application off for the drill and choose a short supported duration. As the reviewer mark the guest Deny and record a reason. End the review, inspect the result and apply it manually. Confirm the guest left the group while the member remained."
+      ],
+      [
+        "Remove test access",
+        "Deactivate any remaining activation, remove the eligible assignment and review definition and delete the lab group and test accounts. Check the usage of any premium license or trial assigned for the lab."
+      ]
+    ],
+    "summary": "PIM controls when an administrator can use a role. Access reviews help decide whether an access grant should continue.",
+    "practice": [
+      "An annual review says a contractor should lose access. The contractor still reaches the lab after review closure. Give a verification sequence.",
+      "Check whether the result was applied, whether the reviewed group is the grant path and whether the contractor has other group or direct assignments. Recheck from a fresh session after changes propagate."
+    ],
+    "quiz": [
+      "An eligible Contributor tries to edit a lab tag before activation. What action is appropriate?",
+      [
+        "Ask the group owner to apply the guest review results",
+        "Obtain a permanent Owner assignment",
+        "Activate the eligible Contributor assignment"
+      ],
+      2,
+      "Eligibility is the right to request activation. A valid activation provides the time-limited permission."
+    ],
+    "extra": [
+      [
+        "A guest’s access review ends with Deny and auto-apply disabled. What should happen next?",
+        [
+          "The guest is immediately deleted from the tenant",
+          "Apply the decisions and verify group membership",
+          "The group owner has to change the licensing SKU"
+        ],
+        1,
+        "Review decisions and the application of those decisions are distinct steps."
+      ]
+    ],
+    "refs": [
+      [
+        "Azure role eligibility",
+        "https://learn.microsoft.com/en-us/entra/id-governance/privileged-identity-management/pim-resource-roles-assign-roles"
+      ],
+      [
+        "Activate an Azure role",
+        "https://learn.microsoft.com/en-us/entra/id-governance/privileged-identity-management/pim-resource-roles-activate-your-roles"
+      ],
+      [
+        "Create access reviews",
+        "https://learn.microsoft.com/en-us/entra/id-governance/create-access-review"
+      ],
+      [
+        "Governance licensing",
+        "https://learn.microsoft.com/en-us/entra/id-governance/licensing-fundamentals"
+      ]
+    ]
+  },
+  {
+    "id": "entra-conditional-access-zero-trust-lab",
+    "track": "Azure",
+    "week": 1,
+    "title": "Pilot Conditional Access with Zero Trust",
+    "ids": [],
+    "intro": "Verify a sign-in explicitly, use least privilege for resource access and contain the effect of an identity compromise.",
+    "rows": [
+      [
+        "Choose the identity and device signals",
+        "In a P1-entitled test tenant, use a Conditional Access Administrator and an assigned group containing one licensed test user. Confirm administrative recovery access before testing. Target Microsoft Azure Management for the pilot and exclude emergency-access accounts. Risk-based policies require suitable P2 entitlement. Device compliance also depends on a supported device and management setup."
+      ],
+      [
+        "Preview a policy",
+        "Open Entra ID > Conditional Access > Policies > New policy. Include only the test group, select the target resource, choose Require multifactor authentication in Grant and set Enable policy to Report-only. Run What If for the test account and an account outside the group. Compare which policy applies."
+      ],
+      [
+        "Check a real sign-in",
+        "Use a private browser profile to access the Azure portal as the test user. In Entra ID > Monitoring & health > Sign-in logs find the event and inspect the Report-only tab. A report-only result can show that MFA would be needed. Another policy or MFA claim can affect what the user experiences."
+      ],
+      [
+        "Connect sign-in to resource controls",
+        "Draw the path from sign-in policy to Azure RBAC and a data-plane service. Model a stolen user session and check which single resource group it could reach. For the assumed-breach case record an audit signal, a way to block further sign-ins, and where to check remaining access and network exposure."
+      ],
+      [
+        "Close the exercise",
+        "Export the What If or sign-in evidence with test account details redacted. Delete the pilot policy and test group, then return the pilot licenses and delete the accounts. Confirm costs for premium identity, device management and any optional sign-in export."
+      ]
+    ],
+    "summary": "Conditional Access evaluates sign-in context. Scoped resource permissions and detection reduce the consequences of a compromised identity.",
+    "practice": [
+      "A pilot account signed in without a prompt even though the new report-only policy would require MFA. Explain how to confirm the planned behavior.",
+      "Check the report-only result in the specific sign-in and whether another policy or existing MFA claim satisfied the control. Compare the outcome with What If for both included and excluded users."
+    ],
+    "quiz": [
+      "A report-only Conditional Access rule requires MFA for a group, and no other rule requires it. What does the new rule do?",
+      [
+        "Forces MFA before granting the token",
+        "Grants Azure RBAC access for the group",
+        "Logs the expected policy result"
+      ],
+      2,
+      "Report-only evaluates the policy and records its outcome without enforcing the MFA grant control."
+    ],
+    "extra": [
+      [
+        "A stolen session can access eight resource groups through a subscription Contributor assignment. Which change directly narrows its resource reach?",
+        [
+          "Scope the grant to just the required resource groups",
+          "Assign the user a longer session lifetime",
+          "Replace the IAM grant with a diagnostic setting"
+        ],
+        0,
+        "Least-privilege RBAC reduces which resources the identity can reach."
+      ]
+    ],
+    "refs": [
+      [
+        "Report-only mode",
+        "https://learn.microsoft.com/en-us/entra/identity/conditional-access/concept-conditional-access-report-only"
+      ],
+      [
+        "What If tool",
+        "https://learn.microsoft.com/en-us/entra/identity/conditional-access/what-if-tool"
+      ],
+      [
+        "Zero Trust overview",
+        "https://learn.microsoft.com/en-us/security/zero-trust/zero-trust-overview"
+      ]
+    ]
+  },
+  {
+    "id": "azure-defender-ddos-lab",
+    "track": "Azure",
+    "week": 1,
+    "title": "Inspect cloud security posture and DDoS coverage",
+    "ids": [],
+    "intro": "Trace a Defender for Cloud recommendation and design protection for a public endpoint.",
+    "rows": [
+      [
+        "Set up an assessment target",
+        "Use a dedicated subscription and resource group. Give the reviewer Security Reader and resource Reader on the relevant scope. Use an authorized plan administrator if configuration is required. In Defender for Cloud > Environment settings verify Foundational CSPM is active and inspect any workload protection plans before proceeding. Paid Defender plans and trials have separate terms."
+      ],
+      [
+        "Investigate and remediate a recommendation",
+        "Use an existing isolated test account with no real data, or create a Standard LRS storage account and leave public network access enabled while blob anonymous access is disabled. In Defender for Cloud > Recommendations filter to the lab account, inspect the recommendation about restricting storage network access if it appears and note its policy and affected resources. If your standard uses other assessments, select a resolvable lab recommendation and record its required change."
+      ],
+      [
+        "Verify a change",
+        "For the storage scenario, disable public network access after checking the account has no dependent clients. Verify the Networking blade and the resource properties, then wait for the assessment to refresh. Track the before-and-after result and discuss when a private endpoint and DNS are needed for a client. Delete the test account when finished."
+      ],
+      [
+        "Compare DDoS scopes",
+        "Open Network > DDoS protection plans or a test Standard public IP’s DDoS protection settings. Identify the virtual network association for DDoS Network Protection and the per-public-IP association for DDoS IP Protection. Compare feature availability and prices. A network protection plan can cover supported public IPs in associated VNets. The per-IP tier is useful for a small number of supported public endpoints."
+      ],
+      [
+        "Design monitoring and clean up",
+        "For an existing protected lab IP, inspect Azure Monitor metrics and locate Under DDoS attack or not. If that protected IP is available, go to Monitor > Alerts, scope a metric alert to the IP and set the signal Under DDoS attack or not to Maximum greater than 0. Verify the alert rule and action group on the protected IP, then delete the rule after the exercise. Locate mitigation reports and flow logs for the chosen tier. Skip provisioning a protection plan for the walkthrough unless budgeted. If provisioned, detach associations and delete the lab plan and endpoint after checking cost. For HTTP request inspection consider a WAF separately."
+      ]
+    ],
+    "summary": "Cloud posture assessment identifies configuration changes. DDoS protection mitigates supported network-layer attacks against public endpoints.",
+    "practice": [
+      "A team needs network-layer protection for one Standard public IP and HTTP request filtering for its application gateway design. Identify where to verify each control.",
+      "Check DDoS tier support for the endpoint and the associated public IP or VNet. Review the WAF policy and its managed or custom rules for HTTP filtering."
+    ],
+    "quiz": [
+      "Defender for Cloud flags one storage account as exposed. Where should the operator find the concrete resolution?",
+      [
+        "The resource’s Defender recommendation",
+        "Azure DNS query volume for the tenant",
+        "A VM scale set health probe configuration"
+      ],
+      0,
+      "The recommendation identifies the affected resource and describes the corrective configuration."
+    ],
+    "extra": [
+      [
+        "A team has one eligible public IP and wants protection attached to that address. Which offering matches that scope?",
+        [
+          "Azure Policy audit",
+          "DDoS IP Protection",
+          "DDoS Network Protection attached to an entire VNet"
+        ],
+        1,
+        "IP Protection is configured per eligible public IP, while Network Protection uses virtual-network associations."
+      ]
+    ],
+    "refs": [
+      [
+        "Foundational CSPM",
+        "https://learn.microsoft.com/en-us/azure/defender-for-cloud/foundational-cspm-opt-in"
+      ],
+      [
+        "DDoS Protection",
+        "https://learn.microsoft.com/en-us/azure/ddos-protection/ddos-protection-overview"
+      ],
+      [
+        "DDoS metrics",
+        "https://learn.microsoft.com/en-us/azure/ddos-protection/telemetry"
+      ],
+      [
+        "Create a DDoS metric alert",
+        "https://learn.microsoft.com/en-us/azure/ddos-protection/alerts"
+      ]
+    ]
+  },
+  {
+    "id": "azure-sas-blob-lab",
+    "track": "Azure",
+    "week": 2,
+    "title": "Issue and test a read-only blob SAS",
+    "ids": [
+      23
+    ],
+    "intro": "Delegate short-lived access to one test object and verify its permission boundary.",
+    "rows": [
+      [
+        "Create the lab account",
+        "Use an empty sandbox resource group, a globally unique account name and a Standard LRS general-purpose v2 account with anonymous blob access and Shared Key authorization disabled. The manager needs Contributor on the group and an authorized administrator must make data-role assignments. Assign your test identity Storage Blob Data Contributor at the account scope for the lab and wait for propagation. A production delegation can use Storage Blob Delegator at the account and a narrowly scoped Blob data role."
+      ],
+      [
+        "Upload with Entra credentials",
+        "Set ST to the test storage account name. Run these commands in Bash with Azure CLI. Keep the file and token in the current test workspace and shell only.",
+        "az storage container create --account-name \"$ST\" -n lab --auth-mode login\nprintf \"azure sas lab\\n\" > sample.txt\naz storage blob upload --account-name \"$ST\" -c lab -n sample.txt -f sample.txt --auth-mode login"
+      ],
+      [
+        "Issue the SAS and test both paths",
+        "Use GNU date in Bash or replace EXPIRY with a UTC time about 15 minutes ahead. The token is a secret. Keep shell tracing off. A GET should return 200 and a PUT to the same blob should return 403. Run only against the lab account with a temporary network configuration that permits access from your client.",
+        "EXPIRY=$(date -u -d \"+15 minutes\" +%Y-%m-%dT%H:%MZ)\nURL=$(az storage blob generate-sas --account-name \"$ST\" -c lab -n sample.txt --permissions r --expiry \"$EXPIRY\" --https-only --auth-mode login --as-user --full-uri -o tsv)\ncurl -sS -o /dev/null -w \"%{http_code}\\n\" \"$URL\"\ncurl -sS -o /dev/null -w \"%{http_code}\\n\" -X PUT -H \"x-ms-blob-type: BlockBlob\" --data-binary @sample.txt \"$URL\""
+      ],
+      [
+        "Retire the lab grant",
+        "Verify the URL fails after expiry. To rehearse early revocation use az storage account revoke-delegation-keys with an operator authorized to revoke keys on this dedicated account. It affects every user delegation SAS backed by the revoked keys, and caching can delay the result. Remove the role assignment, delete the storage account, clear the URL variable and remove the temporary file. Account capacity and operations can incur charges."
+      ]
+    ],
+    "summary": "Scope a shared access signature by service, resource, permission, expiry and network access.",
+    "practice": [
+      "A read SAS worked from the office and failed from a different network. Inspect the credential and the account separately.",
+      "Check the URL scope, time, permissions and any SAS IP restriction, then review the storage account firewall, public network setting, private endpoint DNS and connectivity."
+    ],
+    "quiz": [
+      "A partner needs temporary read access to one blob. Shared Key is disabled. Which credential fits?",
+      [
+        "Account SAS with blob and file access",
+        "A short-lived, read-only user delegation SAS",
+        "Service SAS signed with the account key"
+      ],
+      1,
+      "An Entra-backed user delegation SAS can authorize this Blob operation when Shared Key authority is disabled."
+    ],
+    "extra": [
+      [
+        "An Azure operator can read blobs through a container-scoped role but cannot generate a user delegation key. Which grant addresses the failure?",
+        [
+          "Storage Blob Delegator at the account scope",
+          "Reader on the blob container",
+          "Storage File Data SMB Share Contributor on a separate share"
+        ],
+        0,
+        "The delegation key operation is on the account’s blob service and needs an applicable management action at the account or a parent scope."
+      ]
+    ],
+    "refs": [
+      [
+        "Generate a user delegation SAS",
+        "https://learn.microsoft.com/en-us/azure/storage/blobs/storage-blob-user-delegation-sas-create-cli"
+      ],
+      [
+        "Disallow Shared Key",
+        "https://learn.microsoft.com/en-us/azure/storage/common/shared-key-authorization-prevent"
+      ]
+    ]
+  },
+  {
+    "id": "azure-files-blob-lifecycle-lab",
+    "track": "Azure",
+    "week": 2,
+    "title": "Test file ACLs and blob replication policies",
+    "ids": [
+      23
+    ],
+    "intro": "Run two storage exercises to distinguish file authorization, account redundancy, object copies and retention.",
+    "rows": [
+      [
+        "Set up the SMB identity path",
+        "Use a sandbox with a preconfigured AD DS identity source for Azure Files and synced test users or groups. From a domain-joined Windows client verify DNS, domain controller connectivity and TCP 445 to ACCOUNT.file.core.windows.net. Create a disposable SMB share. Use an operator who can manage share RBAC and a delegated Storage File Data SMB Admin at the share following the file-permissions reference. Entra Domain Services and Entra Kerberos are other identity source options with their own prerequisites."
+      ],
+      [
+        "Separate share access and file access",
+        "Assign a test reader Storage File Data SMB Share Reader at the share and grant the administrator the required SMB ACL-management permissions. After propagation mount the share using the test identity’s Windows sign-in. As the ACL administrator create a Lab folder, set folder and file permissions using Security > Advanced, taking ownership of the lab folder if existing permissions require it, and grant read to the synced test group. Review inherited ACLs and parent access. As the reader verify that you can read the file and cannot overwrite it. Remove its read ACL and verify denied access from a fresh session after clearing the SMB mapping.",
+        "Test-NetConnection ACCOUNT.file.core.windows.net -Port 445\nnet use Z: \\\\ACCOUNT.file.core.windows.net\\SHARE\nicacls Z:\\Lab\nGet-Content Z:\\Lab\\marker.txt\nnet use Z: /delete"
+      ],
+      [
+        "Configure object replication",
+        "In the same sandbox create two general-purpose v2 Standard LRS accounts with one private Blob container each, no hierarchical namespace and no immutability policy. Use Storage Account Contributor on the accounts and Storage Blob Data Contributor for test uploads. Enable Blob versioning on both and change feed on the source. In the source’s Object replication blade create a rule to the destination container. Choose new blobs, use prefix samples/ and upload a new block blob at samples/marker.txt. Check replication status in source blob properties and later verify the copy in the destination."
+      ],
+      [
+        "Set a lifecycle rule",
+        "Upload another test block blob under scratch/ outside the replicated prefix. In source Lifecycle management add a rule for base block blobs limited to the STORAGE-CONTAINER/scratch/ prefix. Set an example cool-tier transition after one day since modification and inspect the rule JSON. Expect scheduled processing and allow time for it. Compare Hot and Cool costs before running the policy. GRS and GZRS account redundancy address replication at the account tier and serve a different purpose from copying selected objects across accounts."
+      ],
+      [
+        "Retire both labs",
+        "Remove the lifecycle rule, delete the object replication policy from both accounts and then remove the accounts. Unmap the SMB connection, remove the test ACL and share role grant, and delete the test share. SMB transactions, optional managed-domain service, file capacity, replication traffic and versions can incur charges."
+      ]
+    ],
+    "summary": "SMB access requires share permissions and effective Windows ACLs. Blob object replication and lifecycle rules apply to selected objects by separate mechanisms.",
+    "practice": [
+      "A user has the correct share-level Reader role but access to one file fails. At the same time a new Blob copy is missing from the destination account. Explain the evidence to collect.",
+      "Check SMB reachability, Kerberos sign-in and the file ACL first. For the Blob, verify the block type, prefix, source change feed, versioning on both accounts and replication status."
+    ],
+    "quiz": [
+      "A synced user can list the SMB share but receives access denied for Lab/report.txt. What should an admin check next?",
+      [
+        "Object replication rules",
+        "The folder and file ACLs",
+        "The storage account’s Cool access tier"
+      ],
+      1,
+      "Share-level access is only one authorization layer. The effective Windows ACL also applies."
+    ],
+    "extra": [
+      [
+        "A team needs selected block blobs copied to another storage account as well as a cool-tier transition for a scratch directory. Which controls fit?",
+        [
+          "Object replication and a lifecycle rule",
+          "A single account GRS setting and a share Reader role",
+          "A Blob SAS and a default Windows ACL"
+        ],
+        0,
+        "Object replication and lifecycle management solve separate problems and each can filter its own scope."
+      ]
+    ],
+    "refs": [
+      [
+        "Azure Files share roles",
+        "https://learn.microsoft.com/en-us/azure/storage/files/storage-files-identity-assign-share-level-permissions"
+      ],
+      [
+        "Azure Files ACLs",
+        "https://learn.microsoft.com/en-us/azure/storage/files/storage-files-identity-configure-file-level-permissions"
+      ],
+      [
+        "Configure object replication",
+        "https://learn.microsoft.com/en-us/azure/storage/blobs/object-replication-configure"
+      ],
+      [
+        "Configure a lifecycle policy",
+        "https://learn.microsoft.com/en-us/azure/storage/blobs/lifecycle-management-policy-configure"
+      ]
+    ]
+  },
+  {
+    "id": "azure-appservice-vmss-lab",
+    "track": "Azure",
+    "week": 2,
+    "title": "Release an app and scale a VM fleet",
+    "ids": [],
+    "intro": "Deploy a test web app through a staging slot and compare fixed and automatic VM scale-set capacity.",
+    "rows": [
+      [
+        "Create a slot-enabled web app",
+        "Use Contributor on a disposable group and a supported Windows App Service Standard plan, which is billable. Under App Service create a uniquely named Windows code app with a supported .NET runtime and HTTPS Only. Open Deployment slots and add a staging slot. Set a distinct LAB_ENV value on each slot and mark it as a deployment slot setting."
+      ],
+      [
+        "Publish and inspect two releases",
+        "Use a new empty scratch directory so you do not overwrite your own index.html. Use Bash with zip and Azure CLI. Set RG and APP. Deploy the two simple static pages to Windows App Service. Test the hostnames shown in the portal before swapping, then swap staging with production and test both again. A slot-marked value stays on its slot.",
+        "work=$(mktemp -d) && cd \"$work\" || exit 1\nprintf \"<h1>release 1</h1>\\n\" > index.html\nzip -q release1.zip index.html\naz webapp deploy -g \"$RG\" -n \"$APP\" --src-path release1.zip --type zip\nprintf \"<h1>release 2</h1>\\n\" > index.html\nzip -q release2.zip index.html\naz webapp deploy -g \"$RG\" -n \"$APP\" --slot staging --src-path release2.zip --type zip\n# Pause and compare both slot URLs before this command.\naz webapp deployment slot swap -g \"$RG\" -n \"$APP\" --slot staging --target-slot production"
+      ],
+      [
+        "Create a small scale set",
+        "In Virtual machine scale sets create a Uniform scale set with one small Linux instance, SSH key authentication and no public inbound rules. Choose a private subnet with explicit egress if the application or VM agents require it. Inspect the Instance list and Provisioning state. Perform a manual scale to two and wait for both instances to become healthy, then return to one."
+      ],
+      [
+        "Set an autoscale bound",
+        "Open the scale set’s Scaling blade, switch to custom autoscale and configure minimum 1, default 1 and maximum 2. Add a Percentage CPU scale-out rule above 70% for 10 minutes and a scale-in rule below 30% for 10 minutes. Use the built-in metric graph and Run history to distinguish an idle test from a firing rule. Rule evaluation depends on a supported metric, threshold and window."
+      ],
+      [
+        "Delete the paid infrastructure",
+        "Remove the resource group after the exercise and confirm the App Service plan, slot, scale-set instances, disks and any networking components are gone. Verify the package files contain only test content and remove them if no longer needed."
+      ]
+    ],
+    "summary": "An App Service slot supports release verification. A VM scale set manages instances against a capacity and model.",
+    "practice": [
+      "A release swap worked, but staging kept its own LAB_ENV. Then the fleet scaled to two but no third instance appeared. Explain both outcomes.",
+      "Confirm that LAB_ENV is marked as slot-specific. Check the autoscale maximum and the run history to see the scale-out decision."
+    ],
+    "quiz": [
+      "A staged release passes testing and the production configuration must stay on production after swap. What should be configured?",
+      [
+        "A scale-in CPU rule",
+        "A slot-specific app setting",
+        "A private container registry firewall rule"
+      ],
+      1,
+      "Mark values that belong to the slot so they stay in place through the swap."
+    ],
+    "extra": [
+      [
+        "CPU is above the scale-out threshold, but the scale set has already reached the autoscale maximum. What happens?",
+        [
+          "Autoscale creates a third deployment slot",
+          "Autoscale converts Uniform orchestration to Flexible",
+          "Autoscale stays within the configured capacity bound"
+        ],
+        2,
+        "The maximum capacity applies even when the scale-out condition is satisfied."
+      ]
+    ],
+    "refs": [
+      [
+        "App Service slots",
+        "https://learn.microsoft.com/en-us/azure/app-service/deploy-staging-slots"
+      ],
+      [
+        "ZIP deployment",
+        "https://learn.microsoft.com/en-us/azure/app-service/deploy-zip"
+      ],
+      [
+        "VM scale set autoscale",
+        "https://learn.microsoft.com/en-us/azure/virtual-machine-scale-sets/tutorial-autoscale-cli"
+      ]
+    ]
+  },
+  {
+    "id": "azure-containers-lab",
+    "track": "Azure",
+    "week": 2,
+    "title": "Run containers in ACI and Azure Container Apps",
+    "ids": [],
+    "intro": "Run one disposable container and then authenticate a persistent app’s private image pull with a managed identity.",
+    "rows": [
+      [
+        "Start with an isolated test group",
+        "Use Contributor for resources and delegated role-assignment permission on the ACR. Set RG, LOC and a globally unique ACR. Register Microsoft.ContainerInstance, Microsoft.App, Microsoft.ContainerRegistry and Microsoft.OperationalInsights if your subscription requires it, and install or upgrade the containerapp CLI extension. Baseline costs can include registry, ACI compute and Container Apps usage and logs."
+      ],
+      [
+        "Run a short-lived ACI job",
+        "Start a container group with restart policy Never and no public endpoint. Check logs and the terminated state. This example pulls a public Alpine image. Substitute an approved equivalent if your sandbox restricts public registries.",
+        "az container create -g \"$RG\" -n short-job --image docker.io/library/alpine:3.21 --os-type Linux --cpu 1 --memory 1.5 --restart-policy Never --command-line \"/bin/echo lab-job-complete\"\naz container logs -g \"$RG\" -n short-job\naz container show -g \"$RG\" -n short-job --query \"containers[0].instanceView.currentState\""
+      ],
+      [
+        "Create an ACR and a registry identity",
+        "Use Basic registry with RBAC Registry Permissions mode so AcrPull applies. Import a public sample into it and create a user-assigned identity. Set the registry to allow ARM audience tokens for the managed-identity pull. On a registry in ABAC Repository Permissions mode use Container Registry Repository Reader instead. Wait for role propagation.",
+        "az acr create -g \"$RG\" -n \"$ACR\" --sku Basic --role-assignment-mode rbac\naz acr import -g \"$RG\" -n \"$ACR\" --source mcr.microsoft.com/azuredocs/containerapps-helloworld:latest --image lab-web:v1\naz acr config authentication-as-arm update -r \"$ACR\" --status enabled\nREGISTRY_ID=$(az acr show -n \"$ACR\" -g \"$RG\" --query id -o tsv)\nLOGIN_SERVER=$(az acr show -n \"$ACR\" -g \"$RG\" --query loginServer -o tsv)\nIDENTITY_ID=$(az identity create -g \"$RG\" -n lab-pull --query id -o tsv)\nPRINCIPAL_ID=$(az identity show -g \"$RG\" -n lab-pull --query principalId -o tsv)\naz role assignment create --assignee-object-id \"$PRINCIPAL_ID\" --assignee-principal-type ServicePrincipal --role AcrPull --scope \"$REGISTRY_ID\""
+      ],
+      [
+        "Launch and validate Container Apps",
+        "Create a Consumption environment with logging disabled for this simple endpoint exercise. Create a test app with external HTTPS ingress and target port 80, and use the user-assigned identity both on the app and for registry authentication. Check the latest revision’s provisioning and visit the returned hostname. Keep real credentials and data out of the demo.",
+        "az containerapp env create -g \"$RG\" -n lab-apps -l \"$LOC\" --logs-destination none\naz containerapp create -g \"$RG\" -n lab-web --environment lab-apps --image \"$LOGIN_SERVER/lab-web:v1\" --user-assigned \"$IDENTITY_ID\" --registry-server \"$LOGIN_SERVER\" --registry-identity \"$IDENTITY_ID\" --ingress external --target-port 80 --min-replicas 0 --max-replicas 1\naz containerapp revision list -g \"$RG\" -n lab-web -o table\naz containerapp show -g \"$RG\" -n lab-web --query properties.configuration.ingress.fqdn -o tsv"
+      ],
+      [
+        "Clean up",
+        "Delete the temporary group and verify the registry, app environment, container group, identity and any associated workspace were removed. The ACI job stops compute after exit, and the ACR can still incur costs until deleted."
+      ]
+    ],
+    "summary": "ACI runs a container group directly. Container Apps gives the application ingress, revisions and scaling. ACR supplies the image.",
+    "practice": [
+      "A Container Apps revision cannot pull an ACR image even though the app’s identity exists. Walk through the settings to inspect.",
+      "Verify the active registry configuration names that identity, inspect role and scope against the registry’s permissions mode, confirm ARM audience setting, image repository and tag, and allow for new role propagation."
+    ],
+    "quiz": [
+      "A task runs one command, writes a short log and finishes. Which setup directly matches that lifecycle?",
+      [
+        "A single ACI container with restart policy Never",
+        "A VM scale set with minimum 10 instances",
+        "An App Service deployment slot swap"
+      ],
+      0,
+      "ACI can start the single workload and leave it stopped upon successful completion."
+    ],
+    "extra": [
+      [
+        "The ACA revision has a registry identity, but AcrPull was assigned on an ABAC-enabled registry. Which pull role should the operator check?",
+        [
+          "Storage Blob Data Contributor",
+          "App Service Contributor",
+          "Container Registry Repository Reader"
+        ],
+        2,
+        "The repository reader role is used for pulls in that registry permissions mode."
+      ]
+    ],
+    "refs": [
+      [
+        "ACI CLI quickstart",
+        "https://learn.microsoft.com/en-us/azure/container-instances/container-instances-quickstart"
+      ],
+      [
+        "Container Apps managed-identity image pull",
+        "https://learn.microsoft.com/en-us/azure/container-apps/managed-identity-image-pull"
+      ],
+      [
+        "ACR managed-identity authorization",
+        "https://learn.microsoft.com/en-us/azure/container-registry/container-registry-authentication-managed-identity"
+      ]
+    ]
+  },
+  {
+    "id": "azure-arm-bicep-powershell-lab",
+    "track": "Azure",
+    "week": 2,
+    "title": "Preview and deploy ARM and Bicep with PowerShell",
+    "ids": [
+      21,
+      22
+    ],
+    "intro": "Deploy the same storage resource from Bicep and its compiled ARM template and inspect the result.",
+    "rows": [
+      [
+        "Prepare the declaration",
+        "Use Azure CLI for Bicep compilation, current Az PowerShell for deployment and Contributor on a disposable resource group. Sign in with Connect-AzAccount in a local shell or use Azure Cloud Shell PowerShell. Verify the tenant and subscription. Pick a globally unique all-lowercase storage account name of 3–24 letters or digits. Save the following as storage.bicep.",
+        "param storageName string\n\nresource storage 'Microsoft.Storage/storageAccounts@2023-05-01' = {\n  name: storageName\n  location: resourceGroup().location\n  kind: 'StorageV2'\n  sku: { name: 'Standard_LRS' }\n  properties: {\n    allowBlobPublicAccess: false\n    allowSharedKeyAccess: false\n    minimumTlsVersion: 'TLS1_2'\n  }\n}\n\noutput storageId string = storage.id"
+      ],
+      [
+        "Validate, preview and deploy",
+        "Set the subscription and use an existing empty resource group. Fill in the three placeholders. Compile the Bicep to JSON, then use the same inputs and scope for validation and deployment. Review what-if for an expected storage account creation before the deployment.",
+        "Set-AzContext -SubscriptionId '<SUBSCRIPTION_ID>'\n$rg = '<LAB_RESOURCE_GROUP>'\n$name = '<UNIQUE_STORAGE_NAME>'\nGet-AzContext\naz bicep build --file storage.bicep --outfile storage.json\nTest-AzResourceGroupDeployment -ResourceGroupName $rg -TemplateFile storage.json -storageName $name\nNew-AzResourceGroupDeployment -ResourceGroupName $rg -TemplateFile storage.json -storageName $name -WhatIf\nNew-AzResourceGroupDeployment -Name lab-storage -ResourceGroupName $rg -TemplateFile storage.json -storageName $name"
+      ],
+      [
+        "Verify and preview a rerun",
+        "Query the deployed resource and its deployment record, then repeat what-if. A prediction can include provider-default or partially resolved properties, so inspect any modifications. In a shell with Bicep CLI installed, try -TemplateFile storage.bicep to preview the same declaration directly.",
+        "Get-AzStorageAccount -ResourceGroupName $rg -Name $name\nGet-AzResourceGroupDeployment -ResourceGroupName $rg -Name lab-storage\nNew-AzResourceGroupDeployment -ResourceGroupName $rg -TemplateFile storage.json -storageName $name -WhatIf"
+      ],
+      [
+        "Remove the deployment resources",
+        "Remove the disposable group or delete the account separately and verify removal. Deleting the deployment record alone leaves resources running. The template tools have no direct resource charge, while the account can incur data and operation costs."
+      ]
+    ],
+    "summary": "Deployment scope and parameter values determine the target. Bicep compiles to an ARM template that Resource Manager evaluates.",
+    "practice": [
+      "A reviewer ran what-if at the wrong subscription and approved a create. Identify what to verify before rerunning the preview.",
+      "Check the selected tenant and subscription, the resource group, the deployment identity, parameter values and the template version. Compare the preview with the intended target and expected resource ID."
+    ],
+    "quiz": [
+      "A developer deletes the ARM deployment history entry and the storage account remains. Why?",
+      [
+        "The account uses asynchronous geo-replication",
+        "History and resources have separate lifecycles",
+        "The Bicep file is locked locally"
+      ],
+      1,
+      "Removing the history entry does not delete resources that ARM created."
+    ],
+    "extra": [
+      [
+        "The same resource template needs to go to different resource groups with distinct account names. What can stay common?",
+        [
+          "A parameterised Bicep declaration",
+          "The exact same globally unique storage account name",
+          "The hard-coded Azure subscription context"
+        ],
+        0,
+        "Parameters allow the same resource declaration to be deployed to different targets."
+      ]
+    ],
+    "refs": [
+      [
+        "ARM what-if deployment",
+        "https://learn.microsoft.com/en-us/azure/azure-resource-manager/bicep/deploy-what-if"
+      ],
+      [
+        "Deploy with Azure PowerShell",
+        "https://learn.microsoft.com/en-us/azure/azure-resource-manager/bicep/deploy-powershell"
+      ]
+    ]
+  },
+  {
+    "id": "azure-network-watcher-egress-lab",
+    "track": "Azure",
+    "week": 2,
+    "title": "Diagnose NSGs, routes and explicit VM egress",
+    "ids": [
+      54,
+      55
+    ],
+    "intro": "Collect separate evidence for filtering, routing and public outbound access on a disposable VM.",
+    "rows": [
+      [
+        "Create a private-subnet source",
+        "Use Contributor on a disposable group to create a VNet and a subnet explicitly marked private, a small VM with no public IP and a NIC with an NSG. Verify Network Watcher is enabled in the region. Use an operator with the relevant Network Watcher diagnostic permissions. Choose a Linux image with curl already installed if using the Run Command check, and preserve Azure VM management connectivity."
+      ],
+      [
+        "Check what the 2026 default applies to",
+        "For the API released after March 31, 2026, subnets in new virtual networks default to private. Earlier API versions can use earlier defaults and existing virtual networks are not retroactively changed. Confirm the state rather than inferring it from provisioning date. A private subnet can reach public endpoints through an explicit method such as NAT Gateway. Existing VMs must be stopped and deallocated for a change of the subnet’s flag to take effect on their NICs.",
+        "az network vnet subnet show -g \"$RG\" --vnet-name \"$VNET\" -n \"$SUBNET\" --query \"{defaultOutboundAccess:defaultOutboundAccess, nat:natGateway.id}\""
+      ],
+      [
+        "Compare the three diagnostics",
+        "In Network Watcher use IP flow verify with Outbound TCP, the VM’s private IP, local port 50000 and remote address 1.1.1.1:443. Record the NSG rule returned. Run Next hop for the same destination and record the route type. Run Connection troubleshoot from the VM to the approved public HTTPS endpoint and record reachability. An allow rule and an Internet route alone do not supply outbound translation to a private VM."
+      ],
+      [
+        "Add explicit outbound and retest",
+        "Create a Standard NAT Gateway with a Standard static public IP, associate it with the lab subnet and retry the connection. If you need source-IP proof, use the VM’s Run Command to query an approved external IP echo endpoint and compare to the NAT public IP. Add a temporary higher-priority outbound NSG deny rule for the test destination and TCP port, then repeat IP flow verify. Compare the NSG denial to the earlier egress failure. Remove the temporary rule."
+      ],
+      [
+        "Clean up billing resources",
+        "Remove the lab VM, disks, NAT Gateway, public IP, NSG and network by deleting the disposable group. Do not delete a shared regional Network Watcher. Compute, disks, NAT Gateway uptime and traffic, and public IP resources can bill independently."
+      ]
+    ],
+    "summary": "Use flow verification for NSG rules, Next hop for routes and connection tests for reachability. Provide outbound connectivity explicitly where a subnet is private.",
+    "practice": [
+      "A VM on a new private subnet shows an Internet next hop and an allowed outbound flow, but cannot connect to a public API. What evidence would establish the actual cause?",
+      "Inspect the subnet defaultOutboundAccess flag and configured egress path. Use Connection troubleshoot on an approved endpoint, then test again after adding the intended egress method. If it still fails, look at DNS, routes, guest firewall and target availability."
+    ],
+    "quiz": [
+      "An operator wants the name of the NSG rule blocking a specific TCP five-tuple. Which tool gives that decision?",
+      [
+        "Next hop",
+        "Connection monitor’s availability trend",
+        "IP flow verify"
+      ],
+      2,
+      "IP flow verify evaluates the flow against applicable NSG rules and reports the decision and rule."
+    ],
+    "extra": [
+      [
+        "A new VNet created with the post-March 2026 API defaults to private subnets. The app requires internet egress. What is the intended configuration?",
+        [
+          "Configure explicit egress such as NAT Gateway",
+          "Rely on the NSG default AllowInternetOutBound rule alone",
+          "Enable a regional Network Watcher to allocate outgoing addresses"
+        ],
+        0,
+        "A private subnet requires an explicit egress path to reach public destinations."
+      ]
+    ],
+    "refs": [
+      [
+        "Default outbound access",
+        "https://learn.microsoft.com/en-us/azure/virtual-network/ip-services/default-outbound-access"
+      ],
+      [
+        "IP flow verify",
+        "https://learn.microsoft.com/en-us/azure/network-watcher/diagnose-vm-network-traffic-filtering-problem"
+      ],
+      [
+        "Next hop",
+        "https://learn.microsoft.com/en-us/azure/network-watcher/diagnose-vm-network-routing-problem"
+      ],
+      [
+        "Connection troubleshoot",
+        "https://learn.microsoft.com/en-us/azure/network-watcher/network-watcher-connectivity-overview"
+      ]
+    ]
+  },
+  {
+    "id": "azure-kql-alerts-sentinel-lab",
+    "track": "Azure",
+    "week": 5,
+    "title": "Create a KQL alert and a Sentinel incident",
+    "ids": [],
+    "intro": "Generate a benign Azure change and trace it from Activity Log to a monitoring alert and a security incident.",
+    "rows": [
+      [
+        "Set up a dedicated data path",
+        "Use only a sandbox subscription and a fresh Log Analytics workspace. At Monitor > Activity log > Export Activity Logs create a named subscription diagnostic setting sending Administrative events to the workspace. Use permissions to write subscription diagnostic settings and read the destination. For the alert use Monitoring Contributor and workspace query access at the relevant scopes. Azure Monitor query evaluation, applicable data and retention beyond included allowances can incur charges."
+      ],
+      [
+        "Generate and inspect a lab event",
+        "Create an empty group called rg-kql-signal. Set or update a dummy tag on it, wait for export and use the query in workspace Logs. Run this against the lab workspace only. Inspect operation names before creating the rule, since different write paths can log different operations.",
+        "AzureActivity\n| where TimeGenerated > ago(30m)\n| where ResourceGroup =~ \"rg-kql-signal\" or _ResourceId endswith \"/resourceGroups/rg-kql-signal\"\n| where ActivityStatusValue in~ (\"Success\", \"Succeeded\")\n| where OperationNameValue endswith \"/write\"\n| project TimeGenerated, Caller, OperationNameValue, _ResourceId, CorrelationId"
+      ],
+      [
+        "Create a log search alert",
+        "In Monitor > Alerts > Create > Alert rule choose the lab workspace and Custom log search. Paste the query. Use Table rows, Greater than 0, an evaluation frequency of 5 minutes and a lookback of 30 minutes. Attach a dedicated action group using your own test email. Generate a new tag change and verify both the fired alert record and notification. Tune the time window and grouping for a production equivalent."
+      ],
+      [
+        "Run the Sentinel exercise",
+        "If budgeted, onboard the same workspace to Microsoft Sentinel in the Microsoft Defender portal and verify AzureActivity is available. Use Microsoft Sentinel Contributor for content and appropriate workspace and Defender portal permissions for onboarding and investigation. Create a Scheduled query rule using the same KQL, run it every 5 minutes, look back 30 minutes and create an incident for more than zero results. Generate another benign update, wait for the schedule and open the incident to inspect the timestamps, link to the alert and query evidence. Defender for Cloud recommendations are separate from this Sentinel detection path."
+      ],
+      [
+        "Remove test collection and rules",
+        "Disable and delete the analytics rule and log alert, remove the action group and the exact subscription diagnostic setting you created, and delete the test groups and workspace. If Sentinel was enabled, remove it through the supported offboarding workflow. Check for linked data sources and cost meters after cleanup. Microsoft documents the transition to Defender portal-only access for Sentinel on March 31, 2027."
+      ]
+    ],
+    "summary": "Check signal collection before tuning query logic. Azure Monitor provides operational alerting, and Sentinel adds security detections and incident workflows.",
+    "practice": [
+      "The event appears in Activity Log but never fires the workspace alert. Describe how you would isolate export, query and rule evaluation.",
+      "Check the export categories and destination, find the raw row using an expanded workspace time range, compare timestamps and exact string values to the query, then check rule evaluation and action group delivery."
+    ],
+    "quiz": [
+      "A management update appears in Activity Log, but AzureActivity is empty in the target workspace. What should the operator check first?",
+      [
+        "Whether the log alert has a severity value",
+        "Whether the storage account has blob versioning",
+        "The subscription log export and workspace destination"
+      ],
+      2,
+      "The workspace must receive the subscription activity events before the KQL rule can match them."
+    ],
+    "extra": [
+      [
+        "A security analyst needs a queue with incidents and alert evidence for triage. Which configuration supplies it?",
+        [
+          "A Sentinel rule that creates incidents",
+          "An App Service health check",
+          "A metric alert with only an email action"
+        ],
+        0,
+        "Sentinel analytics can route detections into the incident investigation workflow."
+      ]
+    ],
+    "refs": [
+      [
+        "Export Activity Log",
+        "https://learn.microsoft.com/en-us/azure/azure-monitor/platform/activity-log"
+      ],
+      [
+        "AzureActivity schema",
+        "https://learn.microsoft.com/en-us/azure/azure-monitor/reference/tables/azureactivity"
+      ],
+      [
+        "Create a log search alert",
+        "https://learn.microsoft.com/en-us/azure/azure-monitor/alerts/alerts-create-log-alert-rule"
+      ],
+      [
+        "Sentinel analytics rules",
+        "https://learn.microsoft.com/en-us/azure/sentinel/create-analytics-rules"
+      ],
+      [
+        "Sentinel in the Defender portal",
+        "https://learn.microsoft.com/en-us/azure/sentinel/microsoft-sentinel-defender-portal"
+      ]
+    ]
+  },
+  {
+    "id": "azure-backup-asr-recovery-drills",
+    "track": "Azure",
+    "week": 5,
+    "title": "Recover a VM and rehearse regional failover",
+    "ids": [],
+    "intro": "Restore a known file from an Azure Backup point and recover a replicated VM into an isolated Azure Site Recovery test network.",
+    "rows": [
+      [
+        "Define success and day-one prerequisites",
+        "Use a sandbox VM with no production data, a same-region Recovery Services vault for Azure VM Backup, and supported source and target regions for ASR. Use a Backup Contributor or equivalent on the vault plus the required VM, disk and network rights, and Site Recovery Contributor or equivalent with the permissions documented for replication resources. Set an RPO target for allowable data loss and an RTO target for time until service validation. Check quota, guest support and cost in both regions."
+      ],
+      [
+        "Create a known Azure Backup recovery point",
+        "On the source VM write a timestamped marker and record its hash. Enable backup through the VM’s Backup blade, choose a policy supported by the VM and start Backup now. Wait for the job and recovery point to show success. Change the marker after the backup finishes so the expected restored file version is distinguishable.",
+        "date -u > /var/tmp/azure-recovery-marker.txt\nsha256sum /var/tmp/azure-recovery-marker.txt"
+      ],
+      [
+        "Validate an alternate restore",
+        "In the vault select the recovery point and restore as a new VM into an isolated network in the source region. Check Restore job completion, boot the copy, then read the original marker and compare its hash and timestamp. Record time until validation and inspect identities, NSGs, DNS and app dependencies before considering a real cutover. Delete the restored VM and associated billable disks and NICs after validation."
+      ],
+      [
+        "Configure a regional drill",
+        "In the source VM’s Disaster recovery flow select a supported target region and Recovery Services vault, review target resources and enable replication. Follow the regional tutorial for cache storage and network requirements. Wait until the item is Protected, select it in Replicated items and choose Test failover. Select a recovery point and an isolated VNet in the target region with connectivity to no production network."
+      ],
+      [
+        "Measure, conclude and plan a real failover",
+        "Confirm the test VM boots and verify the marker, network and dependent services in isolation. Record the source marker time, chosen recovery point time, failover start and app validation time. Run Cleanup test failover on the item. For a real failover the separate process validates the target and commits the selected recovery point, then reprotects from target back toward the original region. Failing back needs its own verification and change window."
+      ],
+      [
+        "Remove retained resources",
+        "After both drills, disable ASR replication and check for any remaining replica disks, cache account and target resources. Stop backup and delete lab-only backup data according to your configured vault protection and retention settings. Soft delete, immutability and linked items can affect when a lab vault can be deleted. Identify any retained data or disks and budget their charges. Delete the lab groups only after their service-specific cleanup."
+      ]
+    ],
+    "summary": "Backup restores data from a retained point. Site Recovery rehearses how a replicated workload resumes service in another region.",
+    "practice": [
+      "The test VM booted in the target region in 12 minutes, and its latest validated marker was 8 minutes older than the event. The objectives are 15-minute RTO and 5-minute RPO. Assess the outcome.",
+      "If the 12 minutes includes validation of the service, the observed RTO is within target. Eight minutes of potential data loss exceeds the RPO. Review replication health and recovery-point choice."
+    ],
+    "quiz": [
+      "A database record was removed this morning and the primary region works normally. Which protection provides a retained point before the change?",
+      [
+        "An outbound NAT Gateway",
+        "Azure Backup recovery points",
+        "Site Recovery test failover alone"
+      ],
+      1,
+      "A retained backup point can restore a version from before the deletion."
+    ],
+    "extra": [
+      [
+        "An ASR drill must avoid duplicate IPs and side effects on production. Which target network should you select?",
+        [
+          "The busiest production VNet in the target region",
+          "A target-region VNet isolated from production",
+          "The original source VM’s subnet"
+        ],
+        1,
+        "Use an isolated destination network to test without interacting with the live workload."
+      ]
+    ],
+    "refs": [
+      [
+        "Back up an Azure VM",
+        "https://learn.microsoft.com/en-us/azure/backup/quick-backup-vm-portal"
+      ],
+      [
+        "Restore an Azure VM",
+        "https://learn.microsoft.com/en-us/azure/backup/backup-azure-arm-restore-vms"
+      ],
+      [
+        "Enable disaster recovery",
+        "https://learn.microsoft.com/en-us/azure/virtual-machines/windows/tutorial-disaster-recovery"
+      ],
+      [
+        "Run an ASR disaster recovery drill",
+        "https://learn.microsoft.com/en-us/azure/site-recovery/azure-to-azure-tutorial-dr-drill"
+      ],
+      [
+        "Fail over to a secondary region",
+        "https://learn.microsoft.com/en-us/azure/site-recovery/azure-to-azure-tutorial-failover-failback"
+      ]
+    ]
+  }
+]

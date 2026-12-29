@@ -39,8 +39,8 @@
       "You stage version A of a file, then save version B and run an ordinary git commit. What enters the commit?",
       [
         "Version A",
-        "Version B",
-        "Both versions in one snapshot"
+        "Both versions in one snapshot",
+        "Version B"
       ],
       0,
       "The index holds version A until another git add updates it. Version B stays in the working tree."
@@ -53,6 +53,18 @@
       [
         "GitHub Skills introductory lab",
         "https://github.com/skills/introduction-to-github"
+      ]
+    ],
+    "extra": [
+      [
+        "Which command compares staged changes with HEAD?",
+        [
+          "git diff --stat",
+          "git diff --cached",
+          "git status --short"
+        ],
+        1,
+        "Cached diff shows the exact staged patch. Plain diff normally compares the working tree with the index."
       ]
     ]
   },
@@ -72,8 +84,8 @@
       ],
       [
         "What does pushing a feature branch do?",
-        "A push updates the remote branch and can start configured push-based CI. Review staged variable files for secrets before pushing. Open a pull request against `main` to request review and invoke PR validation configured by the repository or system. Subsequent pushes update the open PR.",
-        "git switch main\ngit pull --ff-only\ngit switch -c feature/add-dev-group\ngit status\ngit add environments/dev/terraform.tfvars\ngit diff --cached\ngit commit -m 'Add dev resource group'\ngit push -u origin feature/add-dev-group"
+        "A push updates the remote branch and can start configured push-based CI. Review staged variable files for secrets before pushing. Open a pull request against `main` to request review and invoke PR validation configured by the repository or system. Subsequent pushes update the open PR. Use a practice repository with this non-secret example file. Inspect the diff before committing.",
+        "git switch main\ngit pull --ff-only\ngit switch -c feature/add-dev-group\n# Edit environments/dev/groups.tf in the practice repo\ngit status\ngit add environments/dev/groups.tf\ngit diff --cached\ngit commit -m 'Add dev resource group'\ngit push -u origin feature/add-dev-group"
       ],
       [
         "Which settings enforce how main changes?",
@@ -96,11 +108,11 @@
     "quiz": [
       "What actually requires a passing validation run before a PR merges into Azure Repos main?",
       [
-        "Running git status before pushing",
-        "Configuring a required build validation policy on main",
-        "Adding a stage named Validate to any pipeline"
+        "A required minimum number of reviewers",
+        "A successful build on a developer branch",
+        "A required build validation policy on main"
       ],
-      1,
+      2,
       "The target branch’s policy makes validation mandatory. A stage name describes the run structure and has no branch policy effect by itself."
     ],
     "refs": [
@@ -120,6 +132,18 @@
     "fix": [
       "Session 078 presents direct pushes to main as universally impossible.",
       "Enforcement depends on host configuration and bypass permissions. Review the effective policy on each protected branch."
+    ],
+    "extra": [
+      [
+        "A PR was merged. Which operation updates a clean local main from its upstream without creating a merge commit?",
+        [
+          "git push --set-upstream",
+          "git pull --ff-only",
+          "git fetch --all"
+        ],
+        1,
+        "A fast-forward-only pull advances a local branch when possible. Fetch alone updates remote-tracking references."
+      ]
     ]
   },
   {
@@ -145,8 +169,8 @@
       ],
       [
         "How do you finish and verify a conflicted merge?",
-        "Stage the resolved paths, inspect the staged diff, run the relevant validation, and use `git merge --continue`. Start a merge with a clean working tree so that `git merge --abort` can restore the starting point if you need to back out.",
-        "git fetch origin\ngit merge origin/main\n# If Git reports a conflict, resolve the affected file, then run:\ngit add environments/dev/terraform.tfvars\ngit diff --cached --check\ngit diff --cached\ngit status\ngit merge --continue"
+        "Stage the resolved paths, inspect the staged diff, run the relevant validation, and use `git merge --continue`. Start a merge with a clean working tree so that `git merge --abort` can restore the starting point if you need to back out. Use a practice repository with this non-secret example file. Inspect the diff before committing.",
+        "git fetch origin\ngit merge origin/main\n# If Git reports a conflict, resolve the affected file, then run:\ngit add environments/dev/groups.tf\ngit diff --cached --check\ngit diff --cached\ngit status\ngit merge --continue"
       ],
       [
         "How can you make the lesson stick?",
@@ -161,11 +185,11 @@
     "quiz": [
       "You are on feature/add-dev-group and run git merge origin/main. Which side is current in the conflict?",
       [
-        "origin/main",
-        "The common ancestor",
-        "feature/add-dev-group"
+        "Your feature branch",
+        "The incoming origin/main",
+        "The shared merge-base revision"
       ],
-      2,
+      0,
       "In an ordinary merge, HEAD is your checked-out feature branch. The revision supplied to git merge is incoming."
     ],
     "refs": [
@@ -181,6 +205,18 @@
     "fix": [
       "Session 081 shows a conflict with main as the current branch. That example assumes main is checked out.",
       "During a normal merge, the current block comes from the checked-out branch. It is main only if you checked out main before merging."
+    ],
+    "extra": [
+      [
+        "During a conflicted merge you decide to start over. Which command attempts to return to the pre-merge state?",
+        [
+          "git merge --continue",
+          "git fetch --prune",
+          "git merge --abort"
+        ],
+        2,
+        "Abort attempts to restore the original state. Start with a clean working tree when possible."
+      ]
     ]
   },
   {
@@ -222,11 +258,11 @@
     "quiz": [
       "What primarily determines whether a hosted agent can reach a private endpoint?",
       [
-        "Its network routing and DNS",
+        "The pipeline’s display name",
         "Whether the repository is private",
-        "The pipeline’s display name"
+        "Its network routing and DNS"
       ],
-      0,
+      2,
       "Microsoft Entra authentication authorizes actions after connectivity is established. The runner also needs a network path and appropriate DNS resolution."
     ],
     "refs": [
@@ -245,6 +281,18 @@
       [
         "Microsoft Learning DevOps labs",
         "https://github.com/MicrosoftLearning/mslearn-devops"
+      ]
+    ],
+    "extra": [
+      [
+        "Four independent jobs share one available parallel slot. How many can run simultaneously?",
+        [
+          "Four",
+          "One",
+          "Two"
+        ],
+        1,
+        "A ready job needs both a slot and a suitable agent. Dependencies alone do not grant capacity."
       ]
     ]
   },
@@ -292,10 +340,10 @@
       "Which variable identifies the run when you want to label its published report?",
       [
         "Build.SourcesDirectory",
-        "Build.BuildId",
-        "Build.ArtifactStagingDirectory"
+        "Build.ArtifactStagingDirectory",
+        "Build.BuildId"
       ],
-      1,
+      2,
       "Build.BuildId identifies the run. The other variables provide directories used by the agent."
     ],
     "refs": [
@@ -323,6 +371,18 @@
     "fix": [
       "Session 085 describes the agent workspace number as the pipeline build ID.",
       "The numeric workspace directory belongs to the agent’s workspace allocation. Use Build.BuildId for the run identifier."
+    ],
+    "extra": [
+      [
+        "A team converts a Classic schedule to YAML cron. Which time basis should it use?",
+        [
+          "Agent local time",
+          "Project owner time",
+          "UTC"
+        ],
+        2,
+        "Use UTC and account for seasonal changes in local time when converting the schedule."
+      ]
     ]
   },
   {
@@ -364,11 +424,11 @@
     "quiz": [
       "A federated connection is authorized for the pipeline, but a resource group deployment receives an Azure authorization error. What should you check next?",
       [
-        "The Git branch name’s character case",
-        "The expiration date of a stored client secret",
-        "The Azure RBAC of the connection identity at the deployment scope"
+        "The pool’s registration credential",
+        "Azure RBAC for the identity at the target scope",
+        "The tenant’s default branch policy"
       ],
-      2,
+      1,
       "Federation obtains a token and the service connection permits pipeline use. Azure RBAC authorizes the requested resource operation."
     ],
     "refs": [
@@ -392,6 +452,18 @@
     "fix": [
       "Sessions 085–086 imply requiring a service-principal password or storing credentials in every service connection.",
       "WIF can use an app-backed service principal or a user-assigned managed identity and obtain short-lived tokens without a stored client secret."
+    ],
+    "extra": [
+      [
+        "The identity can create VMs but cannot lock the state blob. Which role is normally appropriate at container scope?",
+        [
+          "Virtual Machine Contributor",
+          "Storage Account Contributor",
+          "Storage Blob Data Contributor"
+        ],
+        2,
+        "The state lease is a data operation on Blob Storage. Confirm network access too."
+      ]
     ]
   },
   {
@@ -434,11 +506,11 @@
     "quiz": [
       "Where does a task’s inputs mapping belong?",
       [
+        "Directly inside the job before its steps key",
         "Inside the task’s step item",
-        "Alongside the stages key",
-        "Directly inside the job before its steps key"
+        "Alongside the stages key"
       ],
-      0,
+      1,
       "The task and inputs are fields of one step item. A parseable YAML document still has to satisfy the Azure Pipelines schema."
     ],
     "refs": [
@@ -457,6 +529,18 @@
       [
         "Microsoft YAML templates and examples",
         "https://github.com/microsoft/azure-pipelines-yaml"
+      ]
+    ],
+    "extra": [
+      [
+        "A job exports a shell variable and a later job sees nothing. What crosses that boundary?",
+        [
+          "A declared and mapped output variable",
+          "A temporary local directory",
+          "A previous shell export"
+        ],
+        0,
+        "Publish an output variable and reference the producer through dependencies. Jobs may run on separate machines."
       ]
     ]
   },
@@ -505,11 +589,11 @@
     "quiz": [
       "Which change makes approval a control owned by the production resource administrators?",
       [
-        "Adding a display name containing the word approval",
-        "Configuring an approval on the production environment or service connection",
-        "Adding a merge checkbox to the PR description"
+        "A manual validation step in the repository",
+        "A reviewer instruction in the PR template",
+        "An environment approval check"
       ],
-      1,
+      2,
       "Approvals and checks configured on the resource are evaluated for stages that consume it. This keeps the check under the resource owner’s control."
     ],
     "refs": [
@@ -545,6 +629,18 @@
     "fix": [
       "Session 087 treats a main-only condition as proof that the job came from a merge and that its deployment is protected.",
       "The condition matches the branch ref. Protect sensitive resources and identity independently, and check the trigger reason separately if the event type matters."
+    ],
+    "extra": [
+      [
+        "A manually queued main build passes a main-branch condition. Which additional value distinguishes manual runs?",
+        [
+          "Build.SourceVersion",
+          "Build.Repository.Name",
+          "Build.Reason"
+        ],
+        2,
+        "A branch condition selects a ref. Use the trigger reason to limit manual or scheduled runs."
+      ]
     ]
   },
   {
@@ -591,11 +687,11 @@
     "quiz": [
       "What command applies the exact saved plan after its protected approval?",
       [
-        "terraform plan -out=tfplan",
         "terraform apply -auto-approve",
-        "terraform apply tfplan"
+        "terraform apply tfplan",
+        "terraform plan -out=tfplan"
       ],
-      2,
+      1,
       "Passing the saved plan tells Terraform to execute its recorded changes. An apply without the filename first computes a new plan."
     ],
     "refs": [
@@ -623,6 +719,18 @@
     "fix": [
       "Session 091 writes tfplan in one hosted job and immediately references the same local file in a later deployment job.",
       "Publish and download the plan and required workspace context explicitly. Apply the reviewed file with terraform apply tfplan."
+    ],
+    "extra": [
+      [
+        "The saved plan is stale after another deployment. What should the approver receive?",
+        [
+          "The old plan with a new filename",
+          "A new plan for the current state and commit",
+          "An unlocked copy of old state"
+        ],
+        1,
+        "Replan against the actual state and repeat review for the changed conditions."
+      ]
     ]
   },
   {
@@ -664,11 +772,11 @@
     "quiz": [
       "With available slots, what happens to two jobs in the same stage that declare no dependencies?",
       [
-        "They can run in parallel",
         "They always run top to bottom",
-        "The second job is skipped"
+        "The second job is skipped",
+        "The jobs can run at the same time"
       ],
-      0,
+      2,
       "Sibling jobs have no dependency edge by default. A pool bottleneck can still make them execute one at a time."
     ],
     "refs": [
@@ -688,6 +796,18 @@
     "fix": [
       "Session 093 says stages and jobs both default to sequential execution and gives about five minutes for the sample parallel graph.",
       "Stages default to sequential and sibling jobs default to independent. The five-minute validation path plus its dependent two-minute plan takes at least seven minutes."
+    ],
+    "extra": [
+      [
+        "Checks take 3 and 8 minutes concurrently. A 4-minute plan waits for both. What is the best-case total?",
+        [
+          "12 minutes",
+          "8 minutes",
+          "15 minutes"
+        ],
+        0,
+        "The longer check sets the critical path before the plan. This assumes enough agents and no overhead."
+      ]
     ]
   },
   {
@@ -730,11 +850,11 @@
     "quiz": [
       "Where should an API secret consumed by a task come from?",
       [
-        "A runtime parameter default",
-        "An authorized secret variable mapped from a supported Key Vault",
-        "A plain-text template parameter"
+        "A plain string in the template file",
+        "A pipeline parameter with a default",
+        "An authorized Key Vault variable"
       ],
-      1,
+      2,
       "A group linked to a supported Key Vault can fetch selected secret values for the run. Typed parameters are expanded during parsing and do not support secret handling."
     ],
     "refs": [
@@ -762,6 +882,18 @@
     "fix": [
       "Session 094 uses a queue-time action parameter to run Terraform plan, apply, or destroy through the same script.",
       "Parameter choices constrain input values. Protect production apply and destroy through separately authorized workflows, identities, and resource checks."
+    ],
+    "extra": [
+      [
+        "A queue-time parameter chooses between dev and QA. How should you constrain input?",
+        [
+          "Read the value as a secret",
+          "Declare allowed values",
+          "Trust any folder path"
+        ],
+        1,
+        "Map only known choices to reviewed directories and protected connections."
+      ]
     ]
   }
 ]
