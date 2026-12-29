@@ -1,0 +1,349 @@
+[
+  {
+    "track": "Fieldwork",
+    "id": "pitch",
+    "title": "Tell a project story you can defend",
+    "ids": [
+      35,
+      36,
+      65,
+      66,
+      68,
+      69,
+      100
+    ],
+    "intro": "Rehearse a short answer to “Tell me about yourself” using evidence from your own work.",
+    "rows": [
+      [
+        "Who is listening?",
+        "A client need may move through account management, presales, staffing and a hiring manager. A recruiter is checking role fit. An engineer may ask you to trace one change or defend a trade-off. Use the same truthful account at different levels of detail."
+      ],
+      [
+        "What is the opening?",
+        "Give your current focus and one relevant example. Name a user, a problem and the decision the user needed to make. For a practice project, say so up front. For example, “In my lab, a refinery operator needed to spot stale vibration readings before trusting a dashboard.”"
+      ],
+      [
+        "Where did you contribute?",
+        "Distinguish the team’s product from your work. Identify the developer who owns the API, the DBA who reviews schema changes and the engineer who manages deployment. Replace vague ownership claims with one pull request, test or incident you can explain."
+      ],
+      [
+        "How do you move between levels?",
+        "At high level, trace a request through the gateway, API and private database. At low level, describe an NSG rule, a Terraform variable or a pipeline gate. Connect the detail to the failure it prevents. Invite a follow-up on an area you know."
+      ],
+      [
+        "What evidence belongs on a résumé?",
+        "Include an accurate scope, the action you took and an observable result. Support a number with a baseline, measurement window and method. A sanitised architecture drawing, a reproducible README and a test result make a useful portfolio."
+      ],
+      [
+        "How do you rehearse?",
+        "Record a short version, then a two-minute version with a trade-off. Listen for unclear acronyms or unsupported claims. Have a peer interrupt with “How did you verify that?” and practise narrowing the answer. Record one improvement after each attempt."
+      ]
+    ],
+    "refs": [
+      [
+        "Architecture styles",
+        "https://learn.microsoft.com/en-us/azure/architecture/guide/architecture-styles/n-tier"
+      ]
+    ],
+    "summary": "Use a real problem, trace the system and show a specific contribution with evidence. Keep the classroom project clearly labelled.",
+    "practice": [
+      "Draft four sentences for a simulated refinery dashboard project. End with one test a reviewer could repeat.",
+      "“In a lab I modelled a dashboard for refinery operators. The API reads a private data store. I designed a rule limiting database access to the backend. My proposed check compares an approved API connection with a denied frontend connection.” Change proposed to completed only after testing."
+    ],
+    "quiz": [
+      "A reviewer asks how you know deployment time improved. What makes a convincing answer?",
+      [
+        "Name the pipeline product",
+        "Compare similar runs before and after, explain the timing and your change",
+        "Repeat the team’s target as a result"
+      ],
+      1,
+      "A measured comparison with a clear contribution can be checked. A target alone gives no evidence of a result."
+    ]
+  },
+  {
+    "track": "Fieldwork",
+    "id": "migration",
+    "title": "Design a migration in waves",
+    "ids": [
+      66,
+      68,
+      72,
+      73,
+      98,
+      100
+    ],
+    "intro": "Explain how you would move 100 applications while keeping ownership and risk visible.",
+    "rows": [
+      [
+        "How does CAF guide the decision?",
+        "Use the Cloud Adoption Framework to connect strategy, planning and landing zone readiness with governance, security and operations. Apply that foundation to migration or modernisation. A landing zone gives teams a repeatable environment with identity, networking, policy and monitoring decisions already made."
+      ],
+      [
+        "What belongs in discovery?",
+        "Inventory workloads, owners, regulatory needs, data size, traffic, software dependencies, identity and recovery targets. Use discovery tools such as Azure Migrate and validate findings with service owners. Group tightly coupled applications and choose which to retire, retain, rehost or modernise."
+      ],
+      [
+        "Where do controls live?",
+        "A platform team can own shared connectivity, identity and management services. Workload subscriptions inherit policy and use scoped roles. Verify hub routes, private DNS, firewall inspection and logging. Keep production state and deployment identities separate from test. Record exceptions with owners and expiry."
+      ],
+      [
+        "How do you cut over?",
+        "Start with a low-risk representative pilot. Rehearse replication, final synchronisation, access checks, traffic change and rollback. Define a go/no-go threshold and a responsible decision maker. Protect writes during transition and reconcile changes before switching back."
+      ],
+      [
+        "How do you judge cost and reliability?",
+        "Track spend by workload owner, compare baseline and forecast, and review idle capacity before committing to discounts. Add transfer, backup and monitoring costs. Require restore tests, alert ownership and measured recovery objectives at handover."
+      ],
+      [
+        "What can a vendor accept?",
+        "A request for proposal collects comparable solutions. Score evidence against security, delivery and cost criteria. A statement of work defines outcomes and acceptance. Record who is responsible, accountable, consulted and informed in a RACI matrix. Include a runbook and knowledge transfer in sign-off."
+      ]
+    ],
+    "refs": [
+      [
+        "Cloud Adoption Framework",
+        "https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/overview"
+      ],
+      [
+        "Migration discovery",
+        "https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/migrate/"
+      ]
+    ],
+    "fix": [
+      "072 describes adoption as a single six-stage sequence.",
+      "The current CAF groups foundational capabilities and adoption scenarios. Security, governance and operations need owners throughout migration."
+    ],
+    "summary": "Move a dependency group with a named owner, a measured baseline, an acceptance test and a rollback decision.",
+    "practice": [
+      "Two apps share a writable database. One team wants a Friday cutover and the other needs a week. What changes?",
+      "Check latency, data residency and schema compatibility for a split period. Prefer a coordinated wave if writes must stay consistent. Rehearse recovery and assign a single write authority and cutover owner."
+    ],
+    "quiz": [
+      "What is the strongest reason to place two applications in one migration wave?",
+      [
+        "Matching names",
+        "Similar monthly invoices",
+        "A shared transactional dependency with strict latency"
+      ],
+      2,
+      "Moving them together can prevent a fragile temporary data path and simplify rollback."
+    ]
+  },
+  {
+    "track": "Fieldwork",
+    "id": "telemetry",
+    "title": "Trace the NextOps dashboard",
+    "ids": [
+      35,
+      36,
+      69,
+      103,
+      104,
+      105
+    ],
+    "intro": "Follow one turbine reading from a plant sensor to a browser and find where it went stale.",
+    "rows": [
+      [
+        "What is being measured?",
+        "Steam drives a turbine coupled to a generator. A sensor might report vibration or RPM. Give a reading a device ID, event timestamp, unit and unique event ID. A valid value with an old timestamp can still mislead an operator."
+      ],
+      [
+        "What happens on the write path?",
+        "A collector forwards events to ingestion. A service such as Event Hubs buffers the stream. A consumer validates schema and units, deduplicates retries and loads readings into PostgreSQL. Preserve rejected records for investigation. Separate ingestion time from event time.",
+        "Sensor → collector → stream → consumer → PostgreSQL\n                                  ↘ rejected events"
+      ],
+      [
+        "How does the operator read it?",
+        "The NextOps React dashboard requests a view from the Python FastAPI query service. The API authorizes the request and retrieves recent measurements. The browser only needs the API contract. Keep database credentials and connectivity on the server.",
+        "Browser → HTTPS gateway → web / API → private PostgreSQL"
+      ],
+      [
+        "What does each repository own?",
+        "The dashboard repo builds the UI, the query-service repo owns the API, the database repo owns migrations and seed data, and the ingestion repo owns event processing. Define versioned contracts so a producer change cannot silently break a reader."
+      ],
+      [
+        "Does deployment style define architecture?",
+        "A monolith is released as one application unit. A service-oriented design separates deployable responsibilities and adds operational complexity. Either can run on VMs or in containers. Separate repositories alone tell you little about release independence."
+      ],
+      [
+        "How do you phase the build?",
+        "In the lab, establish private networking and the schema, load a known fixture, exercise the API and connect the dashboard. Bring ingestion online and compare a synthetic reading across all stages. Treat alarms and real industrial control as separate responsibilities."
+      ]
+    ],
+    "refs": [
+      [
+        "N-tier architecture",
+        "https://learn.microsoft.com/en-us/azure/architecture/guide/architecture-styles/n-tier"
+      ],
+      [
+        "Event Hubs",
+        "https://learn.microsoft.com/en-us/azure/event-hubs/event-hubs-about"
+      ]
+    ],
+    "fix": [
+      "103 and 104 pair VMs with monoliths and containers with microservices.",
+      "Compute packaging and application boundaries are independent decisions. The four NextOps repositories offer a useful way to discuss these boundaries."
+    ],
+    "summary": "Trace writes and reads separately. Compare timestamps and identifiers across each handoff to isolate stale data.",
+    "practice": [
+      "The sensor reports 10:02, the database contains 10:02, the API shows 10:02 and the screen shows 09:45. Where would you investigate?",
+      "Inspect the browser network response, selected device, timezone conversion, client cache and refresh loop. If the browser received 10:02, inspect UI state and rendering before changing ingestion."
+    ],
+    "quiz": [
+      "A consumer retries an event after losing its acknowledgement. Which design most directly prevents a duplicate row?",
+      [
+        "A unique event key and idempotent write",
+        "More dashboard replicas",
+        "A longer DNS TTL"
+      ],
+      0,
+      "The repeated event retains its identity. Enforcing that identity at write time can make a retry safe."
+    ]
+  },
+  {
+    "track": "Fieldwork",
+    "id": "postgres",
+    "title": "Connect a private PostgreSQL VM",
+    "ids": [
+      104,
+      105
+    ],
+    "intro": "Diagnose a backend connection without giving the browser database access.",
+    "rows": [
+      [
+        "Who operates the database?",
+        "A PostgreSQL VM gives you OS and database control alongside patching, backups and failover responsibility. Flexible Server handles more platform operations. On premises you also own hardware, and a Kubernetes operator still needs durable storage and recovery procedures."
+      ],
+      [
+        "How does the lab start?",
+        "In a disposable private Ubuntu lab, a provisioner could refresh package metadata and install the postgresql package. On Debian-based packages inspect the actual cluster and confirm configuration paths. Use an authorized local administration session for these read-only checks.",
+        "pg_lsclusters\nsudo -u postgres psql -c 'SHOW config_file;'\nsudo -u postgres psql -c 'SHOW hba_file;'\nsudo -u postgres psql -c 'SHOW listen_addresses;'"
+      ],
+      [
+        "Which connection should reach which port?",
+        "An authorized management path may use SSH on TCP 22 through Bastion. The API connects privately to PostgreSQL on TCP 5432 by default. Restrict NSGs and host firewalls to the approved source, including overriding broad default VNet access where needed. A GUI client needs its own authorized path."
+      ],
+      [
+        "Which settings must agree?",
+        "In `postgresql.conf` bind the server to the required private interface and loopback. A listen address change requires a restart. In `pg_hba.conf` the first matching rule controls client authentication. The illustrative rule assumes working TLS, a dedicated login and a valid SCRAM credential. Review surrounding rules and reload HBA changes.",
+        "hostssl  nextopsdb  api_reader  10.42.2.0/24  scram-sha-256"
+      ],
+      [
+        "How do roles and tables fit?",
+        "A cluster contains databases, each containing schemas with tables. A migration identity owns DDL changes. Grant the API only required permissions such as CONNECT, schema USAGE and SELECT on designated tables. Use a separate ingestion writer. Confirm TLS certificate verification at the client."
+      ],
+      [
+        "What proves the path works?",
+        "A readiness probe can show the server accepts connections. Test with the real application identity and an allowed query against a known fixture. After confirming network controls, verify that an unauthorized source is denied. Avoid placing passwords in commands or logs.",
+        "SELECT current_database(), current_user;\nSELECT max(event_time) FROM telemetry.readings;"
+      ]
+    ],
+    "refs": [
+      [
+        "N-tier architecture",
+        "https://learn.microsoft.com/en-us/azure/architecture/guide/architecture-styles/n-tier"
+      ],
+      [
+        "Ubuntu PostgreSQL",
+        "https://documentation.ubuntu.com/server/how-to/databases/install-postgresql/"
+      ],
+      [
+        "PostgreSQL client rules",
+        "https://www.postgresql.org/docs/current/auth-pg-hba-conf.html"
+      ],
+      [
+        "Listener settings",
+        "https://www.postgresql.org/docs/current/runtime-config-connection.html"
+      ]
+    ],
+    "fix": [
+      "105 treats database-first provisioning as mandatory for every three-tier application.",
+      "The lab API needs a working schema for its data test. Independent frontend builds and infrastructure work can proceed earlier. Use readiness checks and compatible migrations."
+    ],
+    "summary": "Verify DNS and route, firewall, listener, TLS, authentication and SQL permissions in that order. SSH success proves only the management path.",
+    "practice": [
+      "The API signs in but receives permission denied for table readings. Would you widen port 5432?",
+      "The query reached PostgreSQL. Check the actual role and schema, then inspect schema USAGE and SELECT on the intended table. Grant only missing privileges through the approved migration process and retry."
+    ],
+    "quiz": [
+      "A client receives a PostgreSQL message saying no pg_hba.conf entry matches. What should you inspect first?",
+      [
+        "The React build",
+        "The source address, database, user, TLS mode and HBA rule order",
+        "The SSH key size"
+      ],
+      1,
+      "The server responded, so inspect how it matches the client. Check the effective client address after routing."
+    ]
+  },
+  {
+    "track": "Fieldwork",
+    "id": "release",
+    "title": "Take a change from PR to recovery",
+    "ids": [
+      66,
+      98,
+      100,
+      103,
+      104,
+      105
+    ],
+    "intro": "Combine Terraform, Azure DevOps and application troubleshooting in a final rehearsal.",
+    "rows": [
+      [
+        "What should change independently?",
+        "Version reusable Terraform modules and pin the inputs each environment uses. Put environment roots on separate state keys and use scoped deployment identities. Build versioned application artifacts from a reviewed commit and promote the same artifacts through test and production."
+      ],
+      [
+        "Where is the decision to deploy?",
+        "Review the PR and run validation, linting, secret scanning and infrastructure checks. In a trusted context create a protected plan, inspect changes and cost estimates, enforce checks on the target environment and apply the reviewed plan. If state or assumptions change, regenerate and review."
+      ],
+      [
+        "How do you evolve the database?",
+        "A tool such as Liquibase records applied changesets in its changelog table. Add a compatible field, deploy readers that tolerate old and new forms, backfill, switch writers and remove old fields only after all users migrate. Protect backups and test recovery independently of the app rollback."
+      ],
+      [
+        "What could a 502 mean?",
+        "Identify the HTTP gateway or proxy producing the response. A layer-4 load balancer can remove unhealthy backends from rotation. Inspect backend health, probe path, TLS, API logs, connection pool waits, slow queries and database saturation against the release timeline."
+      ],
+      [
+        "What would you do with evidence of saturation?",
+        "Contain the incident with a tested rollback or traffic reduction if safe. Compare total connection pool limits across replicas with the database budget. Check query plans on representative test data before proposing an index. Verify latency, error rate and data freshness after recovery."
+      ],
+      [
+        "How do you close the exercise?",
+        "Capture the timeline, root cause, remaining uncertainty and follow-up test. Remove disposable infrastructure only after checking ownership, environment and deletion plan. Inspect leftover disks, addresses and cost reports. Preserve required logs and shared state."
+      ]
+    ],
+    "refs": [
+      [
+        "Safe deployments",
+        "https://learn.microsoft.com/en-us/azure/well-architected/operational-excellence/safe-deployments"
+      ],
+      [
+        "Azure traffic distribution",
+        "https://learn.microsoft.com/en-us/azure/architecture/guide/technology-choices/load-balancing-overview"
+      ],
+      [
+        "Liquibase changelog",
+        "https://docs.liquibase.com/oss/user-guide-4-33/what-is-the-databasechangelog-table?entryId=6A4zRjUzoZpP9wGta5nbJE"
+      ]
+    ],
+    "summary": "Keep changes traceable from commit through deployment. Prove recovery using a user-visible result and a measured system signal.",
+    "practice": [
+      "Six API replicas each allow 25 database connections. The app has a budget of 120. Can the service scale to eight replicas safely under this setting?",
+      "Six replicas can request 150 and eight can request 200. At eight replicas, 15 each consumes the full budget. Choose a lower value for headroom, account for overlapping deployments and load-test queue waits and latency."
+    ],
+    "quiz": [
+      "A front-end rollback is available, but a schema migration removed a column used by the old API. What should govern recovery?",
+      [
+        "Always roll back all application binaries immediately",
+        "Raise the database limit first",
+        "Verify schema compatibility and choose a tested compatible release or repair"
+      ],
+      2,
+      "The old binary may fail against the current schema. A compatible forward repair may be safer. Check data integrity before restoring traffic."
+    ]
+  }
+]

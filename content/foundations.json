@@ -1,0 +1,250 @@
+[
+  {
+    "track": "Foundations",
+    "id": "shell",
+    "title": "Find your way around Linux",
+    "ids": [
+      7,
+      8,
+      9,
+      10
+    ],
+    "intro": "Start a terminal session and explain what happens when you run a command.",
+    "rows": [
+      [
+        "What does Linux provide?",
+        "The kernel manages memory, processes, devices and access to files. A distribution such as Ubuntu bundles a kernel, system tools, software repositories and defaults. An open source license specifies what you may use, study, change and share. Support and hosting can still cost money."
+      ],
+      [
+        "Where does a command run?",
+        "A terminal gives you an input and output window. A shell such as Bash interprets the command, expands variables and runs built-ins or programs. A graphical file manager and a shell can manipulate the same files. Scripts make a repeated procedure easy to review."
+      ],
+      [
+        "What should you check before a change?",
+        "Confirm your account, machine and current working directory. A remote shell can look identical to your laptop. Use Tab for completion and the up arrow to recall a previous command, then inspect it before pressing Enter.",
+        "whoami\nhostname\npwd\nls -la"
+      ],
+      [
+        "How do you create and read a note safely?",
+        "In a fresh scratch directory, `touch` creates a missing file or updates its timestamps. Edit with `nano`, save with Ctrl+O and Enter, and exit with Ctrl+X. This example appends a line and prints all lines.",
+        "if work=$(mktemp -d) && cd \"$work\"; then\n  pwd\n  touch review.txt\n  printf '%s\\n' 'Check the host first' >> review.txt\n  cat review.txt\nfi"
+      ],
+      [
+        "What survives a lab reset?",
+        "An ephemeral training shell can discard the whole working directory. Save reusable scripts and sanitised observations somewhere durable. Keep credentials out of practice notes and source control."
+      ]
+    ],
+    "refs": [
+      [
+        "Bash reference",
+        "https://man7.org/linux/man-pages/man1/bash.1.html"
+      ],
+      [
+        "Ubuntu command line tutorial",
+        "https://ubuntu.com/tutorials/command-line-for-beginners"
+      ]
+    ],
+    "summary": "Check identity, host and path before running a command. The terminal displays the session while the shell interprets your input.",
+    "practice": [
+      "You open two SSH tabs. How would you prove which one contains yesterday’s notes without modifying either machine?",
+      "Run `hostname`, `whoami` and `pwd` in both tabs. Look for the file with `ls -la` and read it with `cat review.txt`. A missing file may mean you opened a different directory or a fresh lab."
+    ],
+    "quiz": [
+      "A script uses Bash arrays but fails when started with sh. What should you inspect first?",
+      [
+        "The terminal font",
+        "The shell interpreter and invocation",
+        "The distribution logo"
+      ],
+      1,
+      "The invoked shell determines supported syntax. Explicitly invoking sh can bypass the Bash shebang."
+    ]
+  },
+  {
+    "track": "Foundations",
+    "id": "paths",
+    "title": "Paths, files and permissions",
+    "ids": [
+      8,
+      9,
+      10,
+      12
+    ],
+    "intro": "Work out exactly which file a service can read.",
+    "rows": [
+      [
+        "Where do files live?",
+        "The root directory is `/`. User homes commonly sit in `/home`, system configuration in `/etc`, variable data in `/var` and temporary files in `/tmp`. The root account usually has its home at `/root`. A mounted volume appears at a directory in the same tree."
+      ],
+      [
+        "How do relative paths work?",
+        "A leading slash starts at the filesystem root. Relative paths start in your current directory. A dot means here, two dots mean parent, and the shell expands `$HOME` to your home directory in a normal login session. Use `cd` alone to go home.",
+        "pwd\ncd /var/log\ncd ..\npwd\ncd -"
+      ],
+      [
+        "Which operation changes the original?",
+        "`cp` creates another copy. `mv` moves or renames the original directory entry. Many shells provide no undo for `rm`. Inspect the exact path and avoid recursive deletion while practising.",
+        "ls -l review.txt\ncp -i review.txt draft.txt\nmv -i draft.txt final.txt\ngrep -in 'host' final.txt"
+      ],
+      [
+        "How do you read rw-r-----?",
+        "The owner may read and write. Members of the owning group may read. Others have no access through these mode bits. A directory needs execute permission for traversal and read permission to list names. Check ancestor directories, ACLs and the service account too.",
+        "id\nls -ld /var /var/log\nls -l /var/log"
+      ],
+      [
+        "How can a full disk look empty?",
+        "`df -h` reports filesystem capacity. `du -sh` totals space used by a visible directory tree. A hidden mount, an unlinked file still open by a process or inaccessible directories can explain a difference. Check the mount with `findmnt`."
+      ]
+    ],
+    "refs": [
+      [
+        "Path resolution",
+        "https://man7.org/linux/man-pages/man7/path_resolution.7.html"
+      ],
+      [
+        "Bash reference",
+        "https://man7.org/linux/man-pages/man1/bash.1.html"
+      ]
+    ],
+    "summary": "Resolve a path from the process’s working directory, then verify the account, every parent directory and the file itself.",
+    "practice": [
+      "A service runs in `/srv/app/current`. Its config is `../shared/api.conf`. Which file should you inspect and what can block it?",
+      "Inspect `/srv/app/shared/api.conf` assuming no symlinks. Check the running account and traverse permissions on the parents, followed by file read access. Keep the config private."
+    ],
+    "quiz": [
+      "A user can list the names in a directory but cannot open its readable files. Which directory permission might be missing?",
+      [
+        "Execute",
+        "Write",
+        "Read"
+      ],
+      0,
+      "Directory execute allows lookup and traversal. File read permission alone cannot get a process through the parent."
+    ]
+  },
+  {
+    "track": "Foundations",
+    "id": "triage",
+    "title": "Diagnose a Linux service",
+    "ids": [
+      9,
+      12,
+      13
+    ],
+    "intro": "Trace a failed web request from the process to the listening socket.",
+    "rows": [
+      [
+        "What does a pipe do?",
+        "A pipe sends standard output into the next command’s standard input. Standard error stays separate by default. `grep -i` ignores case, `-n` prints line numbers, and `>` replaces a file while `>>` appends.",
+        "printf 'OK\\nERROR timeout\\n' | grep -in error\napt list --installed | grep -i nginx"
+      ],
+      [
+        "What does APT manage?",
+        "On Ubuntu, `apt update` refreshes package lists. `apt install nginx` installs a web server and its dependencies. Those changes need appropriate privileges. Check the available and installed versions before changing anything.",
+        "cat /etc/os-release\napt-cache policy nginx"
+      ],
+      [
+        "Which numbers separate CPU, RAM and disk pressure?",
+        "Read CPU topology with `lscpu`, load with `uptime` and active processes with `top` or `ps aux`. Compare memory available in `free -h` and capacity in `df -h`. Load can also include tasks waiting on I/O."
+      ],
+      [
+        "How do you inspect NGINX on systemd?",
+        "NGINX can serve static files or proxy requests to a backend. Check unit state, recent logs and listening ports. A successful local HTTP request narrows the search to upstream access, DNS or routing if remote requests still fail.",
+        "systemctl status nginx --no-pager\njournalctl -u nginx -n 20 --no-pager\nip -brief address\nss -ltn\ncurl -I http://localhost/"
+      ],
+      [
+        "How should a process stop?",
+        "Inspect its PID, owner and command first. Use the service manager for a managed unit. `kill` normally requests termination with SIGTERM, so the process may clean up. SIGKILL prevents that cleanup and is a last resort."
+      ]
+    ],
+    "refs": [
+      [
+        "Ubuntu package management",
+        "https://documentation.ubuntu.com/server/how-to/software/package-management/"
+      ],
+      [
+        "Bash reference",
+        "https://man7.org/linux/man-pages/man1/bash.1.html"
+      ]
+    ],
+    "summary": "A package can be installed while its service is stopped. Check logs, sockets and an actual request before changing the network.",
+    "practice": [
+      "The VM has free memory and NGINX returns 502. What evidence would you gather?",
+      "Check the NGINX error log for an upstream connection error, compare the configured upstream with `ss -ltn` and request the backend locally. Check backend logs before changing NSG rules."
+    ],
+    "quiz": [
+      "You want only failed lines in an existing log. Which command preserves the file?",
+      [
+        "printf failed > app.log",
+        "grep -i failed app.log",
+        "touch app.log"
+      ],
+      1,
+      "grep reads and filters matching lines. Redirection with > can truncate the log, and touch changes timestamps."
+    ]
+  },
+  {
+    "track": "Foundations",
+    "id": "design",
+    "title": "From user need to cloud design",
+    "ids": [
+      8,
+      10,
+      12,
+      13,
+      14
+    ],
+    "intro": "Turn a business request into an architecture you can explain and test.",
+    "rows": [
+      [
+        "What should come before a technology choice?",
+        "Name the user, the decision they make and the cost of a delayed or wrong answer. A plant operator needs a timely view of sensor readings. Define a measurable freshness target and decide what the screen shows when readings arrive late."
+      ],
+      [
+        "How do three tiers cooperate?",
+        "The presentation tier displays a reading. An API validates the caller and applies business logic. A data tier stores measurements. Authentication establishes who the caller is and authorization determines what that caller may do. Logical layers can share a host in a small lab. A one-tier desktop app can combine the UI, rules and local storage in a single program."
+      ],
+      [
+        "What changes when you rent compute?",
+        "On premises you manage physical capacity and replacement. In cloud IaaS the provider operates the hardware while you maintain the guest OS and application. PaaS transfers more runtime maintenance. Compare total operating cost, skills, compliance and recovery needs."
+      ],
+      [
+        "Which document answers which question?",
+        "A functional spec defines user behaviour. A statement of work sets scope, deliverables and acceptance. A high-level design shows boundaries and traffic flow. A low-level design records CIDRs, ports, identities, sizes and settings that make implementation repeatable."
+      ],
+      [
+        "How do you design for growth and failure?",
+        "Scaling up gives a machine more capacity. Scaling out adds instances. Availability needs healthy alternatives and tested routing when one fails. Multiple web servers still depend on their shared database. Estimate peak demand and test each dependency."
+      ],
+      [
+        "How does planning become delivery?",
+        "A product owner can prioritise a backlog, engineers can agree acceptance checks and review progress during a sprint, and operations can test rollback and alerts. Sprint duration varies. A script specifies steps, while declarative infrastructure describes the desired result."
+      ]
+    ],
+    "refs": [
+      [
+        "Microsoft N-tier architecture",
+        "https://learn.microsoft.com/en-us/azure/architecture/guide/architecture-styles/n-tier"
+      ],
+      [
+        "Shared responsibility",
+        "https://learn.microsoft.com/en-us/azure/security/fundamentals/shared-responsibility"
+      ]
+    ],
+    "summary": "Start with a user decision and a measurable service expectation. Draw the dependencies, assign owners and test one failure at a time.",
+    "practice": [
+      "An operator sees yesterday’s reading as current. Write a functional rule, an HLD change and a low-level check.",
+      "Show the reading timestamp and flag stale readings. Trace sensor → ingestion → store → API → dashboard. Compare the latest event time with the agreed freshness limit and test by pausing a synthetic feed."
+    ],
+    "quiz": [
+      "A front end has three replicas and a single database. What establishes end-to-end availability?",
+      [
+        "A larger front-end VM",
+        "A longer sprint",
+        "A failure test covering database recovery and app reconnection"
+      ],
+      2,
+      "Replicas only help the component they duplicate. The user journey still depends on the data tier."
+    ]
+  }
+]

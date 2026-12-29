@@ -1,0 +1,522 @@
+[
+  {
+    "track": "AZ-104 review",
+    "id": "guardrails",
+    "title": "Governance, costs and identity checks",
+    "ids": [],
+    "intro": "Choose a control for each request and identify where it takes effect.",
+    "rows": [
+      [
+        "Who can recover an account?",
+        "Scope self-service password reset to eligible users, verify licensing and require registered methods. Test a non-admin pilot account. For a guest, inspect the home identity provider. For hybrid users, check writeback prerequisites when passwords must reach on-premises AD."
+      ],
+      [
+        "Where would you check a missing license?",
+        "Inspect direct and group-based assignments, available seats, usage location and service plan conflicts. Confirm direct membership in the licensed group and check processing errors. An Azure subscription role grants resource permissions separately."
+      ],
+      [
+        "When would you assign a policy?",
+        "Use an audit effect to find noncompliance and a deny effect to block matching requests. A definition describes the rule, an initiative groups definitions and an assignment gives them scope. A tag on a resource group does not automatically propagate to its resources. A modify policy with remediation can address existing resources."
+      ],
+      [
+        "What survives an Owner role?",
+        "A delete lock prevents control-plane deletion even for an Owner while the lock remains. Read-only locks also block changes and some POST operations. Parent locks apply to descendants. An authorized user can remove a lock. Protect blob data with separate recovery controls."
+      ],
+      [
+        "What happens at the budget threshold?",
+        "Cost Management evaluates actual or forecast spend against configured thresholds and can notify recipients. A budget alone leaves resources running. Review cost by tag and scope, inspect Advisor recommendations and check workload requirements before resizing."
+      ]
+    ],
+    "refs": [
+      [
+        "Azure Policy",
+        "https://learn.microsoft.com/en-us/azure/governance/policy/overview"
+      ],
+      [
+        "Management locks",
+        "https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/lock-resources"
+      ],
+      [
+        "Budgets",
+        "https://learn.microsoft.com/en-us/azure/cost-management-billing/costs/tutorial-acm-create-budgets"
+      ],
+      [
+        "SSPR",
+        "https://learn.microsoft.com/en-us/entra/identity/authentication/concept-sspr-howitworks"
+      ],
+      [
+        "Group licensing",
+        "https://learn.microsoft.com/en-us/entra/identity/users/licensing-group-advanced"
+      ]
+    ],
+    "practice": [
+      "A subscription must allow only approved regions, protect one database resource against deletion and alert the finance team near its budget. Assign three controls.",
+      "Assign an allowed-locations policy at subscription scope, apply a delete lock to the database resource and configure budget notifications. Audit existing noncompliance and test alert delivery separately."
+    ],
+    "summary": "Use RBAC for permissions, Policy for resource rules, locks for management changes and budgets for spend visibility.",
+    "quiz": [
+      "A new cost-centre policy denies creation without a tag. What happens to an existing untagged VM?",
+      [
+        "It can be flagged as noncompliant",
+        "It is deleted",
+        "It inherits its group’s tags automatically"
+      ],
+      0,
+      "Compliance evaluation can identify existing resources. Adding tags to them requires an explicit change or appropriate remediation."
+    ]
+  },
+  {
+    "track": "AZ-104 review",
+    "id": "storage-auth",
+    "title": "Storage access and data transfer",
+    "ids": [],
+    "intro": "Give a person or workload just enough access to copy data.",
+    "rows": [
+      [
+        "Which two checks gate a request?",
+        "First check the network path, including DNS, firewall and private endpoint settings. Then check the credential and its allowed operations. An account Reader may view configuration while lacking permission to read a blob."
+      ],
+      [
+        "Which kind of SAS should you use?",
+        "A shared access signature grants limited operations over a time window. Prefer a user delegation SAS for supported Blob use cases, signed with a key obtained through Entra ID. A service SAS targets one service and an account SAS can cover multiple services. Treat the URL as a bearer secret."
+      ],
+      [
+        "What can you revoke centrally?",
+        "A stored access policy lets you change or revoke linked service SAS grants. Account SAS and user delegation SAS cannot reference it. For Shared Key clients, inventory consumers, move them to the other valid key, regenerate the unused key and verify clients before rotating again."
+      ],
+      [
+        "What is special about Azure Files?",
+        "A file share provides hierarchical file access over protocols such as SMB. For identity-based SMB access configure a supported identity source, grant share-level access and check file or directory ACLs. Confirm DNS and TCP 445 reachability on the intended path."
+      ],
+      [
+        "How would you transfer a directory?",
+        "Storage Explorer offers a visual workflow. AzCopy supports repeatable transfers. For Blob, sign in with an authorized identity, choose source and destination carefully and inspect job results. This is an illustrative upload to a placeholder account.",
+        "azcopy login\nazcopy copy './reports' 'https://ACCOUNT.blob.core.windows.net/archive' --recursive=true"
+      ]
+    ],
+    "refs": [
+      [
+        "SAS types",
+        "https://learn.microsoft.com/en-us/azure/storage/common/storage-sas-overview"
+      ],
+      [
+        "Azure Files authentication",
+        "https://learn.microsoft.com/en-us/azure/storage/files/storage-files-active-directory-overview"
+      ],
+      [
+        "AzCopy",
+        "https://learn.microsoft.com/en-us/azure/storage/common/storage-use-azcopy-v10"
+      ],
+      [
+        "List permissions",
+        "https://learn.microsoft.com/en-us/rest/api/storageservices/list-blobs"
+      ]
+    ],
+    "summary": "Trace connectivity and authorization separately. Select a credential with a narrow scope and an explicit revocation strategy.",
+    "practice": [
+      "An operator on an allowed network needs temporary read access to a single private blob. Is container-wide read access appropriate?",
+      "A container-wide Blob Data Reader grant also permits listing. For this exercise issue a short-lived, HTTPS-only, read-only user delegation SAS scoped to the individual blob. With that token alone, verify that listing the container and writing the blob fail."
+    ],
+    "quiz": [
+      "Which token can reference a stored access policy on a container?",
+      [
+        "Account SAS",
+        "User delegation SAS",
+        "Service SAS"
+      ],
+      2,
+      "Stored policies apply to service SAS. A short expiry helps limit exposure for other SAS types."
+    ]
+  },
+  {
+    "track": "AZ-104 review",
+    "id": "storage-resilience",
+    "title": "Redundancy, tiers and recovery",
+    "ids": [],
+    "intro": "Separate a datacenter outage from accidental deletion and long-term retention.",
+    "rows": [
+      [
+        "Where do copies go?",
+        "LRS keeps synchronous copies in one physical location. ZRS spreads synchronous copies across availability zones in the primary region. GRS and GZRS add asynchronous replication to a secondary region. Read-access variants permit secondary reads before failover, so consider replication lag."
+      ],
+      [
+        "When is a tier change useful?",
+        "Hot, cool and cold tiers keep supported blobs online at different capacity and access costs. Archive requires rehydration before normal reads. Check redundancy compatibility, minimum retention charges and retrieval time. Use lifecycle rules to transition or expire eligible blobs by age and filters."
+      ],
+      [
+        "How can you recover an overwrite?",
+        "Versioning keeps earlier blob versions on supported accounts. Promote a chosen earlier version by copying it over the current blob. Blob soft delete retains deleted data for a window. Container soft delete covers deleted containers. For Azure Files use share snapshots for prior files and share soft delete for a deleted share."
+      ],
+      [
+        "How does object replication differ?",
+        "Object replication asynchronously copies selected block blobs between accounts. Configure versioning on both accounts and the change feed on the source, then define container rules. A copy of current data and a historic recovery point solve different problems."
+      ],
+      [
+        "Who controls encryption keys?",
+        "Storage encrypts data at rest by default with Microsoft-managed keys. Customer-managed keys add control over rotation and access. Plan for identity permissions and key availability, since disabling a required key can disrupt reads."
+      ]
+    ],
+    "refs": [
+      [
+        "Storage redundancy",
+        "https://learn.microsoft.com/en-us/azure/storage/common/storage-redundancy"
+      ],
+      [
+        "Blob protection",
+        "https://learn.microsoft.com/en-us/azure/storage/blobs/data-protection-overview"
+      ],
+      [
+        "Access tiers",
+        "https://learn.microsoft.com/en-us/azure/storage/blobs/access-tiers-overview"
+      ],
+      [
+        "Replication",
+        "https://learn.microsoft.com/en-us/azure/storage/blobs/object-replication-overview"
+      ],
+      [
+        "Share snapshots",
+        "https://learn.microsoft.com/en-us/azure/storage/files/storage-snapshots-files"
+      ]
+    ],
+    "summary": "Match the failure to the feature. Redundancy covers infrastructure faults, history covers user mistakes and tiers trade retrieval time for cost.",
+    "practice": [
+      "A team wants instant access to yesterday’s export, rare access to year-old files and recovery after an overwrite. Choose three settings.",
+      "Keep recent exports online, use a lifecycle policy to archive eligible old blobs if delayed retrieval is acceptable, and enable versioning before overwrites. Test reading an old version and plan retention for versions."
+    ],
+    "quiz": [
+      "Which feature best supports restoring a specific previous block blob after an overwrite?",
+      [
+        "Zone redundancy",
+        "Blob versioning enabled beforehand",
+        "Read access to the secondary"
+      ],
+      1,
+      "An overwrite can propagate across replicas. Versioning preserves the previous value for recovery."
+    ]
+  },
+  {
+    "track": "AZ-104 review",
+    "id": "bicep",
+    "title": "Read an ARM template or Bicep file",
+    "ids": [],
+    "intro": "Predict a resource change from a short declaration and inspect the preview.",
+    "rows": [
+      [
+        "What is being deployed?",
+        "Bicep compiles to an Azure Resource Manager JSON template. Identify the target scope, parameters, variables, resource types, API versions and outputs. The symbolic name is local to the file. The name property identifies the deployed resource at its scope.",
+        "param location string = resourceGroup().location\nresource net 'Microsoft.Network/virtualNetworks@2023-09-01' = {\n  name: 'review-vnet'\n  location: location\n  properties: {\n    addressSpace: { addressPrefixes: ['10.40.0.0/16'] }\n  }\n}\noutput networkId string = net.id"
+      ],
+      [
+        "How do you adapt an export?",
+        "Export the resource or retrieve a deployment template. Decompile ARM JSON into Bicep, inspect warnings, remove environment-specific values and parameterise inputs. A generated file still needs review for unsupported properties, references and secrets.",
+        "az bicep decompile --file template.json\naz bicep build --file main.bicep"
+      ],
+      [
+        "How do dependencies work?",
+        "A reference to another resource’s properties generally infers deployment ordering. Use an explicit dependency when the required order is invisible to the expression graph. An existing resource reference lets you read a deployed resource without declaring its creation."
+      ],
+      [
+        "How do you check a deployment?",
+        "With an approved test group and the intended subscription selected, run what-if and review creates, modifications and deletions. Provider defaults or unknown values can add noise. A group deployment uses `az deployment group create` with the reviewed inputs and can incur charges.",
+        "az account show --query name\naz deployment group what-if -g review-rg -f main.bicep"
+      ]
+    ],
+    "refs": [
+      [
+        "What-if",
+        "https://learn.microsoft.com/en-us/azure/azure-resource-manager/bicep/deploy-what-if"
+      ],
+      [
+        "Decompile templates",
+        "https://learn.microsoft.com/en-us/azure/azure-resource-manager/bicep/decompile"
+      ]
+    ],
+    "summary": "Identify scope and names, read dependencies, then review a what-if preview before deploying.",
+    "practice": [
+      "In the example, change only the symbol net to backbone. What else changes?",
+      "Update `net.id` to `backbone.id`. The declared Azure name stays review-vnet. Compile and preview to check that this refactor leaves the deployed resource unchanged."
+    ],
+    "quiz": [
+      "Which command compares a proposed Bicep deployment with Azure at resource-group scope?",
+      [
+        "az bicep build",
+        "az group show",
+        "az deployment group what-if"
+      ],
+      2,
+      "Build translates a file. What-if queries the target scope to predict changes."
+    ]
+  },
+  {
+    "track": "AZ-104 review",
+    "id": "vm-ops",
+    "title": "VM operations and scaling",
+    "ids": [],
+    "intro": "Choose a failure boundary, a scaling policy and a move strategy.",
+    "rows": [
+      [
+        "Which failure should the service tolerate?",
+        "An availability set spreads VMs across fault and update domains. Zones provide separate datacenter groupings in a region. Place replicas across supported zones and route to healthy instances. Confirm data redundancy and spare capacity after a zone loss."
+      ],
+      [
+        "What does a scale set automate?",
+        "A virtual machine scale set manages a group of VMs. Define the model, orchestration mode, minimum and maximum capacity, health checks and update strategy. Autoscale can follow metrics or schedules. Keep session state outside disposable instances."
+      ],
+      [
+        "What can interrupt a resize?",
+        "Check regional quota, supported sizes, disk and NIC limits, and cluster capacity. A running VM may restart or require deallocation to change size. Persist data on durable disks and verify backup before a disruptive change. Temporary storage can be lost."
+      ],
+      [
+        "Where does encryption apply?",
+        "Managed disks use server-side encryption at rest. Encryption at host extends coverage to host caches and temporary disks on supported VM sizes. Check prerequisites before enabling it. A data disk may need both Azure disk expansion and guest partition or filesystem growth."
+      ],
+      [
+        "Does a resource move change region?",
+        "A supported resource group or subscription move changes the management path and resource ID. Validate dependencies, tenant constraints, permissions and scripts using old IDs. Use a supported cross-region migration workflow for geographic relocation."
+      ]
+    ],
+    "refs": [
+      [
+        "Availability",
+        "https://learn.microsoft.com/en-us/azure/virtual-machines/availability"
+      ],
+      [
+        "Scale sets",
+        "https://learn.microsoft.com/en-us/azure/virtual-machine-scale-sets/overview"
+      ],
+      [
+        "Encryption",
+        "https://learn.microsoft.com/en-us/azure/virtual-machines/disk-encryption-overview"
+      ],
+      [
+        "Resource moves",
+        "https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/move-resource-group-and-subscription"
+      ]
+    ],
+    "summary": "Separate capacity, fault isolation and relocation. Test the application with one replica unavailable.",
+    "practice": [
+      "Four identical instances serve 100 requests each per second. Peak demand is 350. Can one instance fail?",
+      "Three surviving instances serve 300 per second, leaving a shortfall of 50. Five instances would leave four after one failure. Check zone placement separately for losing an entire zone."
+    ],
+    "quiz": [
+      "What helps a web tier add instances as a queue grows?",
+      [
+        "Scale set autoscale with a supported queue metric",
+        "Availability set alone",
+        "A management group move"
+      ],
+      0,
+      "Autoscale changes count. Placement options address correlated failures."
+    ]
+  },
+  {
+    "track": "AZ-104 review",
+    "id": "hosting",
+    "title": "App Service and container choices",
+    "ids": [],
+    "intro": "Select a hosting model and plan a reversible web release.",
+    "rows": [
+      [
+        "What does an App Service plan buy?",
+        "A plan determines compute capacity, region and available features. In a dedicated plan, apps and active slots share worker resources. Scale up for a larger tier or features and scale out for more workers. Test other apps for resource contention."
+      ],
+      [
+        "How do slots reduce release risk?",
+        "On a supporting tier deploy to a staging slot, mark environment-specific settings as slot settings, warm it up and run tests. Swap into production and monitor. A swap back can restore previous code, while incompatible database changes need their own recovery plan."
+      ],
+      [
+        "How do you secure a custom hostname?",
+        "Validate domain ownership, point the appropriate DNS record at the app and bind a certificate covering the hostname. Enforce HTTPS and check renewal. VNet integration supports outbound access to private dependencies. Private endpoints can give inbound traffic a private path."
+      ],
+      [
+        "What about backups?",
+        "Check the plan’s backup features, retention and supported content. Document external databases, attached storage and secrets separately. Test a restore away from the live app and check configuration before routing traffic."
+      ],
+      [
+        "Where does a container image go?",
+        "Azure Container Registry stores images. Give the runtime permission to pull a specific version. Azure Container Instances runs a sized container group for a simple task. Container Apps offers revisions, ingress and event-driven replica scaling with configurable limits. Size CPU and memory per workload."
+      ]
+    ],
+    "refs": [
+      [
+        "App Service plans",
+        "https://learn.microsoft.com/en-us/azure/app-service/overview-hosting-plans"
+      ],
+      [
+        "Deployment slots",
+        "https://learn.microsoft.com/en-us/azure/app-service/deploy-staging-slots"
+      ],
+      [
+        "VNet integration",
+        "https://learn.microsoft.com/en-us/azure/app-service/overview-vnet-integration"
+      ],
+      [
+        "Container choices",
+        "https://learn.microsoft.com/en-us/azure/container-apps/compare-options"
+      ]
+    ],
+    "summary": "Choose a runtime around the work it must manage. Test configuration, traffic and data recovery independently.",
+    "practice": [
+      "A team runs a web app and a short image-processing job. Suggest a managed hosting combination and a check.",
+      "Use App Service with a staging slot for the web release. Use Container Instances for an occasional standalone run or a Container Apps job for event-driven work. Verify image access, exit status and output."
+    ],
+    "quiz": [
+      "An App Service API needs outbound access to a private database. What should you evaluate first?",
+      [
+        "Custom domain certificate",
+        "VNet integration and private DNS",
+        "An extra staging slot"
+      ],
+      1,
+      "The app needs outbound connectivity and correct resolution. An inbound private endpoint alone cannot establish that path."
+    ]
+  },
+  {
+    "track": "AZ-104 review",
+    "id": "observe",
+    "title": "Metrics, logs and alert routing",
+    "ids": [
+      49,
+      76,
+      98
+    ],
+    "intro": "Choose the right signal when an Azure workload looks unhealthy.",
+    "rows": [
+      [
+        "What signal answers the question?",
+        "Metrics are time series, such as average CPU per VM. Logs contain events and fields you can correlate. The Activity Log records control-plane events. Insights views for VMs, storage and networks bring relevant signals together. Check aggregation, dimensions and time window before drawing conclusions."
+      ],
+      [
+        "How do events reach a workspace?",
+        "Use diagnostic settings to route selected resource logs and supported metrics to destinations such as Log Analytics. For guest OS data, associate an Azure Monitor Agent installation with data collection rules specifying sources and destinations. Balance signal quality, retention, access and ingestion cost."
+      ],
+      [
+        "How do you find a silent agent?",
+        "In a workspace collecting Heartbeat data, group the last day by Azure resource ID and machine name and inspect the last timestamp. Kusto Query Language pipes data through operators. A machine silent for more than a day can vanish from this result. Compare with inventory.",
+        "Heartbeat\n| where TimeGenerated > ago(1d)\n| summarize LastSeen=max(TimeGenerated) by _ResourceId, Computer\n| order by LastSeen asc"
+      ],
+      [
+        "Who receives a notification?",
+        "An alert rule evaluates a signal and condition. An action group defines notifications or automation. Alert processing rules can suppress actions during maintenance or attach actions to matching alerts. Test the destination and name an owner."
+      ],
+      [
+        "Where does a network failure occur?",
+        "Network Watcher IP flow verify evaluates a VM traffic tuple against security rules. Next hop checks routing for a destination. Connection troubleshoot tests a path on demand. Connection Monitor runs ongoing checks between endpoints and records reachability and latency."
+      ]
+    ],
+    "refs": [
+      [
+        "Data collection rules",
+        "https://learn.microsoft.com/en-us/azure/azure-monitor/data-collection/data-collection-rule-overview"
+      ],
+      [
+        "Diagnostic settings",
+        "https://learn.microsoft.com/en-us/azure/azure-monitor/platform/diagnostic-settings"
+      ],
+      [
+        "Heartbeat table",
+        "https://learn.microsoft.com/en-us/azure/azure-monitor/reference/tables/heartbeat"
+      ],
+      [
+        "Processing rules",
+        "https://learn.microsoft.com/en-us/azure/azure-monitor/alerts/alerts-processing-rules"
+      ],
+      [
+        "Network Watcher",
+        "https://learn.microsoft.com/en-us/azure/network-watcher/network-watcher-overview"
+      ]
+    ],
+    "summary": "Follow one signal from its source to an action. A blank dashboard can indicate missing collection or a query window mismatch.",
+    "fix": [
+      "076 groups platform diagnostics and agent collection under one DCR path.",
+      "Configure diagnostic settings and guest data collection separately. Confirm the expected table receives each signal."
+    ],
+    "practice": [
+      "An alert should detect no heartbeat for 15 minutes. Why could a 15-minute query with a simple group-by miss a machine?",
+      "The missing machine contributes no rows. Compare a known inventory or longer baseline against recent reporters, then test with a synthetic missing host. Verify the action group in a test window."
+    ],
+    "quiz": [
+      "During planned maintenance you want alerts recorded without paging people. What is the closest fit?",
+      [
+        "Delete the workspace",
+        "Remove the agent",
+        "Schedule a processing rule that suppresses actions"
+      ],
+      2,
+      "Suppressing actions keeps alert evaluation available and avoids a telemetry gap."
+    ]
+  },
+  {
+    "track": "AZ-104 review",
+    "id": "recover",
+    "title": "Backups and regional failover",
+    "ids": [
+      49,
+      98
+    ],
+    "intro": "Choose a recovery point and practise proving the application works again.",
+    "rows": [
+      [
+        "Which objective measures what?",
+        "Recovery point objective (RPO) is tolerable data loss in time. Recovery time objective (RTO) is the target time to restore service after disruption. Include detection, decisions, data recovery, DNS changes and testing in the timeline."
+      ],
+      [
+        "Which region serves requests before a failure?",
+        "In active-active, more than one location serves live traffic. Plan for data consistency and enough capacity after losing a location. In active-passive, a standby takes over during failover. Its readiness and replication lag affect the recovery objectives."
+      ],
+      [
+        "Which vault fits the workload?",
+        "Check the current support matrix. Azure VM backups commonly use a Recovery Services vault. Supported workloads such as Azure Disk Backup use a Backup vault. Choose location, redundancy and access controls, then define frequency and retention in a policy."
+      ],
+      [
+        "How do you prove a backup works?",
+        "Enable protection, check the backup job and inspect recovery points. Restore into an isolated destination, verify files or transactions with the owner and measure elapsed time. Document the tested point, remove disposable copies and keep required retention."
+      ],
+      [
+        "When is Site Recovery useful?",
+        "Azure Site Recovery replicates supported workloads for failover. Prepare target networking, dependencies, boot order and a recovery plan. Run an isolated test failover, validate and clean up the test. During a real failover verify the recovery point before commit, then plan reprotection and failback."
+      ],
+      [
+        "Why keep both capabilities?",
+        "Replication can propagate logical corruption. A retained older backup can recover clean data. Conversely, restoring a large backup from scratch may exceed a short downtime objective."
+      ],
+      [
+        "What should you monitor after rollout?",
+        "Use Azure Monitor alerts for failed backup or restore operations, configure notification routing and check that the owner receives the alert. Review Backup Reports for protection gaps, job trends and storage usage. Check diagnostic settings and allow for reporting latency."
+      ]
+    ],
+    "refs": [
+      [
+        "Azure Backup",
+        "https://learn.microsoft.com/en-us/azure/backup/backup-overview"
+      ],
+      [
+        "Backup vault",
+        "https://learn.microsoft.com/en-us/azure/backup/backup-vault-overview"
+      ],
+      [
+        "Site Recovery",
+        "https://learn.microsoft.com/en-us/azure/site-recovery/site-recovery-overview"
+      ],
+      [
+        "Backup monitoring",
+        "https://learn.microsoft.com/en-us/azure/backup/backup-azure-monitoring-alerts"
+      ]
+    ],
+    "summary": "Design for both data loss and downtime. Measure them in a recovery drill that includes the application.",
+    "practice": [
+      "A failure occurs at 14:00. The restored data ends at 13:40 and service returns at 14:35. Targets are 15 minutes of data and 45 minutes of downtime. Which passed?",
+      "The 20-minute data gap exceeds RPO by five minutes. Recovery took 35 minutes and meets RTO. Investigate backup or replication lag independently of boot time."
+    ],
+    "quiz": [
+      "A bad update corrupted a database in both regions. What should you investigate first?",
+      [
+        "A verified clean recovery point before the update",
+        "A larger replica",
+        "A different dashboard range"
+      ],
+      0,
+      "A healthy replica can carry the same logical error. Restore and validate clean data before cutting over."
+    ]
+  }
+]

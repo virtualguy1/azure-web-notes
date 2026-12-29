@@ -1,0 +1,767 @@
+[
+  {
+    "id": "git-snapshots",
+    "track": "DevOps",
+    "title": "Git snapshots and the index",
+    "ids": [
+      77
+    ],
+    "intro": "Trace a local edit from your working tree to the history your teammate can fetch.",
+    "rows": [
+      [
+        "What are the three local views of a file?",
+        "The working tree contains editable files. The index holds the snapshot proposed for the next commit, and HEAD usually points to the current branch’s committed snapshot. The local repository stores Git objects and references."
+      ],
+      [
+        "When does Git take a snapshot of your edit?",
+        "Running `git add` stages the file as it exists at that moment. An edit made afterward remains unstaged until you add it again. Staging a path can also record its deletion."
+      ],
+      [
+        "Which commands answer what will be committed?",
+        "`git status` summarizes staged, unstaged, and untracked paths. `git diff` compares the working tree with the index for tracked files, and `git diff --cached` compares the index with HEAD.",
+        "git status --short\ngit diff\ngit diff --cached"
+      ],
+      [
+        "What do init, commit, and push each change?",
+        "`git init` creates local repository metadata. A successful `git commit` records a snapshot and advances the current branch. `git push` sends objects and asks a remote to update its references, subject to permissions and policy."
+      ],
+      [
+        "How does version control help recover from a bad change?",
+        "A shared history gives reviewers a diff and gives operators a record of the version that shipped. On a shared branch, `git revert` records a new commit reversing an earlier one. Reversing a commit and rolling back a deployment are separate operations."
+      ]
+    ],
+    "summary": "Use the working tree to edit, the index to choose the next snapshot, and the repository to inspect recorded history. Push only after reviewing the exact staged content.",
+    "practice": [
+      "In a scratch repository, stage a file, edit it again, and predict which text a normal commit will record.",
+      "Before committing, compare `git diff` with `git diff --cached`. After committing, use `git show HEAD` to see the staged version and `git diff` to confirm the later edit is still present."
+    ],
+    "quiz": [
+      "You stage version A of a file, then save version B and run an ordinary git commit. What enters the commit?",
+      [
+        "Version A",
+        "Version B",
+        "Both versions in one snapshot"
+      ],
+      0,
+      "The index holds version A until another git add updates it. Version B stays in the working tree."
+    ],
+    "refs": [
+      [
+        "Pro Git on recording changes",
+        "https://git-scm.com/book/en/v2/Git-Basics-Recording-Changes-to-the-Repository"
+      ],
+      [
+        "GitHub Skills introductory lab",
+        "https://github.com/skills/introduction-to-github"
+      ]
+    ]
+  },
+  {
+    "id": "git-feature-flow",
+    "track": "DevOps",
+    "title": "Feature branches and branch protection",
+    "ids": [
+      75,
+      78
+    ],
+    "intro": "Take a small infrastructure change through review and protected integration.",
+    "rows": [
+      [
+        "What keeps a trunk-based workflow manageable?",
+        "Start from a current `main`, make a small change on a short-lived branch, and integrate frequently through review and automated checks. A branch is a movable reference to a commit. GitHub flow uses branches and pull requests for that cycle."
+      ],
+      [
+        "What does pushing a feature branch do?",
+        "A push updates the remote branch and can start configured push-based CI. Review staged variable files for secrets before pushing. Open a pull request against `main` to request review and invoke PR validation configured by the repository or system. Subsequent pushes update the open PR.",
+        "git switch main\ngit pull --ff-only\ngit switch -c feature/add-dev-group\ngit status\ngit add environments/dev/terraform.tfvars\ngit diff --cached\ngit commit -m 'Add dev resource group'\ngit push -u origin feature/add-dev-group"
+      ],
+      [
+        "Which settings enforce how main changes?",
+        "Configure requirements for a PR, peer review, and passing checks on the hosting service. Azure Repos can also require linked work items through its branch policies. Review who can bypass rules, including administrators, service identities, and groups with bypass permission."
+      ],
+      [
+        "What should a reviewer look at?",
+        "Confirm the request and diff match the intended change, then inspect results from linting, secret scanning, infrastructure policy, and a permitted speculative plan. Pay attention to replacements and deletions, and trace any exception to a recorded approval."
+      ],
+      [
+        "What happens after merge?",
+        "The push to `main` can trigger post-merge CI. Validate the merged revision and create a fresh deployment plan for that revision. Update local `main` and clean up a merged topic branch when appropriate."
+      ]
+    ],
+    "summary": "Short-lived branches preserve a quick feedback loop. PR approval controls the merge, and deployment controls apply to the resulting main-branch run.",
+    "practice": [
+      "Write a protection policy for a production infrastructure repository with one approval, linked work items, and a passing validation run.",
+      "In Azure Repos, configure minimum reviewers, check for linked work items, and automatic required build validation on main. Verify a test PR is blocked by each unmet requirement and review the bypass permissions."
+    ],
+    "quiz": [
+      "What actually requires a passing validation run before a PR merges into Azure Repos main?",
+      [
+        "Running git status before pushing",
+        "Configuring a required build validation policy on main",
+        "Adding a stage named Validate to any pipeline"
+      ],
+      1,
+      "The target branch’s policy makes validation mandatory. A stage name describes the run structure and has no branch policy effect by itself."
+    ],
+    "refs": [
+      [
+        "GitHub protected branches",
+        "https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches"
+      ],
+      [
+        "GitHub flow",
+        "https://docs.github.com/en/get-started/using-github/github-flow"
+      ],
+      [
+        "Azure Repos branch policies",
+        "https://learn.microsoft.com/en-us/azure/devops/repos/git/branch-policies"
+      ]
+    ],
+    "fix": [
+      "Session 078 presents direct pushes to main as universally impossible.",
+      "Enforcement depends on host configuration and bypass permissions. Review the effective policy on each protected branch."
+    ]
+  },
+  {
+    "id": "git-conflicts",
+    "track": "DevOps",
+    "title": "Resolve and verify a merge conflict",
+    "ids": [
+      81
+    ],
+    "intro": "Bring a topic branch up to date while preserving the intended changes on both sides.",
+    "rows": [
+      [
+        "When does Git ask you to resolve a merge?",
+        "Git compares the two tips with a common ancestor. Overlapping adjustments, modify-delete conflicts, and some rename combinations can prevent Git from choosing a result automatically."
+      ],
+      [
+        "What do current and incoming mean during a normal merge?",
+        "If you are on your feature branch and merge `origin/main`, the current side is your feature branch and the incoming side is `origin/main`. Rebase has different ours and theirs semantics, so check the operation reported by `git status`."
+      ],
+      [
+        "How do you decide the right resolution?",
+        "Use `git status` to identify unmerged paths and read the surrounding code and both commits. Talk through the intended result if ownership or behavior is unclear. Keep the correct content, remove any markers, and use `git rm` for a resolution that deliberately deletes a path."
+      ],
+      [
+        "How do you finish and verify a conflicted merge?",
+        "Stage the resolved paths, inspect the staged diff, run the relevant validation, and use `git merge --continue`. Start a merge with a clean working tree so that `git merge --abort` can restore the starting point if you need to back out.",
+        "git fetch origin\ngit merge origin/main\n# If Git reports a conflict, resolve the affected file, then run:\ngit add environments/dev/terraform.tfvars\ngit diff --cached --check\ngit diff --cached\ngit status\ngit merge --continue"
+      ],
+      [
+        "How can you make the lesson stick?",
+        "Keep a short entry with the symptom, the branch you were on, your resolution, and how you verified it. Reproduce the example in a scratch repository and explain the outcome aloud."
+      ]
+    ],
+    "summary": "Resolve the behavior of the final file and verify it before completing the merge. Branch labels describe where each input came from during the current operation.",
+    "practice": [
+      "On paper, start with one resource group name and have the topic branch rename it while main adds a separate resource group. Suppose Git cannot combine the edits.",
+      "Preserve the intended rename and both resource groups, then confirm keys remain unique in the final map. Stage the file, inspect the diff, and predict the changes a Terraform plan would show before completing the merge."
+    ],
+    "quiz": [
+      "You are on feature/add-dev-group and run git merge origin/main. Which side is current in the conflict?",
+      [
+        "origin/main",
+        "The common ancestor",
+        "feature/add-dev-group"
+      ],
+      2,
+      "In an ordinary merge, HEAD is your checked-out feature branch. The revision supplied to git merge is incoming."
+    ],
+    "refs": [
+      [
+        "Pro Git on branching and merging",
+        "https://git-scm.com/book/en/v2/Git-Branching-Basic-Branching-and-Merging.html"
+      ],
+      [
+        "GitHub Skills merge conflict lab",
+        "https://github.com/skills/resolve-merge-conflicts"
+      ]
+    ],
+    "fix": [
+      "Session 081 shows a conflict with main as the current branch. That example assumes main is checked out.",
+      "During a normal merge, the current block comes from the checked-out branch. It is main only if you checked out main before merging."
+    ]
+  },
+  {
+    "id": "ado-org-agents",
+    "track": "DevOps",
+    "title": "Azure DevOps projects and agent pools",
+    "ids": [
+      82,
+      83
+    ],
+    "intro": "Decide where a job should run and which identity owns each permission.",
+    "rows": [
+      [
+        "How does Azure DevOps relate to the Azure resource hierarchy?",
+        "An Azure DevOps organization contains projects with Repos, Pipelines, Boards, and Artifacts feeds. Connecting the organization to Microsoft Entra ID provides organizational identity. Azure management groups, subscriptions, and resource groups have their own Azure authorization hierarchy."
+      ],
+      [
+        "What does an agent pool do?",
+        "A pool makes agents available to eligible jobs. Organization-level pools can be exposed to projects through project-level use and security settings, and a pipeline selects its pool at pipeline, stage, or job scope. Private resources require a runner with appropriate routing, DNS, and permissions."
+      ],
+      [
+        "How do hosted and self-hosted agents differ?",
+        "Microsoft-hosted agents use a fresh VM for each job. A self-hosted agent runs on compute you manage and can have access to private network endpoints. Its persistent workspace and caches need cleanup and isolation, especially between trust levels."
+      ],
+      [
+        "What does a self-hosted registration method authorize?",
+        "A supported registration method such as a scoped PAT establishes the agent in its pool. The agent receives job authorization separately. Azure access comes from the cloud identity assigned to the task or workload."
+      ],
+      [
+        "What happens if three jobs are ready but only one slot is available?",
+        "Only one job can run at a time with a single eligible agent or parallel-job slot. Check both organization parallel-job capacity and available agents or demands when jobs queue."
+      ]
+    ],
+    "summary": "Separate project permissions, agent pool access, job authorization, and Azure RBAC. Choose the runner for network reachability, isolation, and capacity.",
+    "practice": [
+      "Map the access needed for a pipeline that deploys to a resource group and reads a state account reachable only through a private endpoint.",
+      "Use an authorized private-network agent pool and verify routing and DNS from the runner. Authorize the pipeline to use its Azure connection, give its identity scoped deployment and state access, and verify a job queues on the expected pool."
+    ],
+    "quiz": [
+      "What primarily determines whether a hosted agent can reach a private endpoint?",
+      [
+        "Its network routing and DNS",
+        "Whether the repository is private",
+        "The pipeline’s display name"
+      ],
+      0,
+      "Microsoft Entra authentication authorizes actions after connectivity is established. The runner also needs a network path and appropriate DNS resolution."
+    ],
+    "refs": [
+      [
+        "Connect an organization to Entra ID",
+        "https://learn.microsoft.com/en-us/azure/devops/organizations/accounts/connect-organization-to-azure-ad"
+      ],
+      [
+        "Azure Pipelines agents",
+        "https://learn.microsoft.com/en-us/azure/devops/pipelines/agents/agents"
+      ],
+      [
+        "Self-hosted agent authentication",
+        "https://learn.microsoft.com/en-us/azure/devops/pipelines/agents/agent-authentication-options"
+      ],
+      [
+        "Microsoft Learning DevOps labs",
+        "https://github.com/MicrosoftLearning/mslearn-devops"
+      ]
+    ]
+  },
+  {
+    "id": "classic-operations",
+    "track": "DevOps",
+    "title": "Classic pipelines and scheduled operations",
+    "ids": [
+      84,
+      85
+    ],
+    "intro": "Map a tested operational script to a Classic build or release and predict where its files land.",
+    "rows": [
+      [
+        "How do Classic build and Classic release fit together?",
+        "Classic build uses a UI-defined set of jobs and tasks to build, test, or publish outputs. Classic release can consume a particular build artifact through stages with deployment settings and pre-deployment approvals. A scheduled read-only report can use a build pipeline on its own."
+      ],
+      [
+        "How do you bring a manual task under automation?",
+        "Test the script locally with synthetic inputs, commit it, and add a task that runs it from the checked-out branch in the intended pool. Set its working directory, capture errors as a failing exit status, and run on demand with representative data before enabling the schedule."
+      ],
+      [
+        "What do the agent’s workspace directories represent?",
+        "The checkout usually appears under a workspace’s `s` folder for a single checkout, with `b` for binaries and `a` for build artifact staging. Read workspace variables instead of hardcoding `_work/1/s`. The numeric directory is an agent workspace allocation, and the run identifier is available as `Build.BuildId`."
+      ],
+      [
+        "Which variable points to source and which points to release artifacts?",
+        "For a simple build checkout, use `Build.SourcesDirectory` for repository files and `Build.ArtifactStagingDirectory` for outputs awaiting publication. In a Classic release, downloaded artifacts are available under the release artifact directory, also exposed via `System.DefaultWorkingDirectory`. Azure Artifacts feeds are for distributing packages."
+      ],
+      [
+        "How do you test scheduled maintenance safely?",
+        "Start with reports on unattached disks, certificate expiry, or cost variance. For actions like VM scheduling, verify the selected targets and time zone and use a dry run before enabling writes. Azure VM deallocation can stop compute charges while disks and other resources can continue incurring costs."
+      ],
+      [
+        "What changes when you move to YAML?",
+        "The pipeline definition becomes reviewable in Git alongside the code. Confirm triggers, task inputs, identity, pool, artifacts, and approvals when migrating. YAML schedules use UTC cron, while Classic scheduling exposes schedule options in the UI."
+      ]
+    ],
+    "summary": "Use Classic build to run and publish tested work and Classic release to deploy a recorded artifact. Use documented variables for paths and verify schedules with an explicit time zone.",
+    "practice": [
+      "Design a weekday report that lists unattached managed disks for an operations review. Decide what to test before scheduling it.",
+      "Point a read-only script at a sandbox and validate the output against a known inventory. Run manually on the chosen pool, publish the report, and check the first scheduled run and its logged target scope."
+    ],
+    "quiz": [
+      "Which variable identifies the run when you want to label its published report?",
+      [
+        "Build.SourcesDirectory",
+        "Build.BuildId",
+        "Build.ArtifactStagingDirectory"
+      ],
+      1,
+      "Build.BuildId identifies the run. The other variables provide directories used by the agent."
+    ],
+    "refs": [
+      [
+        "Azure Pipelines variables",
+        "https://learn.microsoft.com/en-us/azure/devops/pipelines/build/variables"
+      ],
+      [
+        "Classic release pipelines",
+        "https://learn.microsoft.com/en-us/azure/devops/pipelines/release/"
+      ],
+      [
+        "Classic release variables",
+        "https://learn.microsoft.com/en-us/azure/devops/pipelines/release/variables"
+      ],
+      [
+        "Azure Pipelines triggers",
+        "https://learn.microsoft.com/en-us/azure/devops/pipelines/build/triggers"
+      ],
+      [
+        "Azure VM billing states",
+        "https://learn.microsoft.com/en-us/azure/virtual-machines/states-billing"
+      ]
+    ],
+    "fix": [
+      "Session 085 describes the agent workspace number as the pipeline build ID.",
+      "The numeric workspace directory belongs to the agent’s workspace allocation. Use Build.BuildId for the run identifier."
+    ]
+  },
+  {
+    "id": "ado-federated-connection",
+    "track": "DevOps",
+    "title": "Federated Azure service connections",
+    "ids": [
+      86
+    ],
+    "intro": "Give a pipeline unattended Azure access with a short-lived credential and scoped permissions.",
+    "rows": [
+      [
+        "What does a service connection represent?",
+        "An Azure Resource Manager service connection describes an identity and a target Azure context. A compatible task selects it by name. Pipeline authorization for the connection and Azure role assignments for the underlying identity are separate."
+      ],
+      [
+        "How does workload identity federation remove a client secret?",
+        "Azure DevOps obtains an OIDC assertion, and Microsoft Entra ID exchanges it for a short-lived access token after checking the configured federation. An app registration and its service principal, or a user-assigned managed identity, can back a federated connection."
+      ],
+      [
+        "Which permissions does a Terraform identity need?",
+        "Determine Azure resource permissions from what the configuration reads and manages. An Entra-authenticated Azure Blob backend also needs blob data access at an appropriate scope, such as Storage Blob Data Contributor at the state container for normal backend operations. Use separate plan and apply identities where the implementation supports it."
+      ],
+      [
+        "What connects a task to the federated identity?",
+        "Supply the connection as the `azureSubscription` input of `AzureCLI@2` and use an authorized task or Terraform integration that supports WIF. Verify backend and provider authentication independently. Azure CLI access to the right subscription proves only that the CLI task authenticated to Azure.",
+        "steps:\n- task: AzureCLI@2\n  inputs:\n    azureSubscription: sc-azure-sandbox\n    scriptType: bash\n    scriptLocation: inlineScript\n    inlineScript: az account show --query name -o tsv"
+      ],
+      [
+        "How do the working directory and branch enter the task?",
+        "For a single checkout, use `Build.SourcesDirectory` or the checkout path for source, and use `Pipeline.Workspace` as the pipeline workspace root. `Build.SourceBranch` supplies the full Git ref for a branch check. `Build.SourceBranchName` can drop earlier path segments."
+      ]
+    ],
+    "summary": "Federation handles authentication and Azure RBAC grants the allowed operations. Check the service connection, target subscription, resource permissions, and backend data-plane access separately.",
+    "practice": [
+      "A sandbox task can show its subscription, but Terraform init gets an authorization error from the Blob backend. Identify two independent checks.",
+      "Check that Terraform’s backend is configured for Entra authentication and uses the intended client and token. Verify blob data permissions on the exact state container, then test init with that identity and compare the result with a resource-plane query."
+    ],
+    "quiz": [
+      "A federated connection is authorized for the pipeline, but a resource group deployment receives an Azure authorization error. What should you check next?",
+      [
+        "The Git branch name’s character case",
+        "The expiration date of a stored client secret",
+        "The Azure RBAC of the connection identity at the deployment scope"
+      ],
+      2,
+      "Federation obtains a token and the service connection permits pipeline use. Azure RBAC authorizes the requested resource operation."
+    ],
+    "refs": [
+      [
+        "Azure Resource Manager service connections",
+        "https://learn.microsoft.com/en-us/azure/devops/pipelines/library/connect-to-azure"
+      ],
+      [
+        "Azure CLI task reference",
+        "https://learn.microsoft.com/en-us/azure/devops/pipelines/tasks/reference/azure-cli-v2"
+      ],
+      [
+        "Azure Blob Terraform backend",
+        "https://developer.hashicorp.com/terraform/language/backend/azurerm"
+      ],
+      [
+        "Predefined variables",
+        "https://learn.microsoft.com/en-us/azure/devops/pipelines/build/variables"
+      ]
+    ],
+    "fix": [
+      "Sessions 085–086 imply requiring a service-principal password or storing credentials in every service connection.",
+      "WIF can use an app-backed service principal or a user-assigned managed identity and obtain short-lived tokens without a stored client secret."
+    ]
+  },
+  {
+    "id": "ado-yaml-structure",
+    "track": "DevOps",
+    "title": "Read and author pipeline YAML",
+    "ids": [
+      87,
+      88
+    ],
+    "intro": "Translate a pipeline graph into correctly nested YAML and explain where each step executes.",
+    "rows": [
+      [
+        "What structure does YAML describe?",
+        "YAML represents mappings, sequences, and scalar values. Use spaces to indent block structure and keep sibling keys aligned. In familiar block syntax, a colon followed by whitespace separates a key from its value, and a dash introduces a sequence item."
+      ],
+      [
+        "Which layer owns steps and where do they run?",
+        "A stage groups jobs into a phase of delivery. Within a job, steps run in order, and within an agent job the same runner handles its steps. A step can use a predefined task, a script, or a built-in instruction such as checkout."
+      ],
+      [
+        "How do you recognize a task input error?",
+        "Check that `inputs` is nested inside its task step and that the version and input names match the task’s contract. YAML can be structurally valid while still violating Azure Pipelines schema. A task supplied by an extension must be installed and usable in the organization."
+      ],
+      [
+        "What does dependsOn control?",
+        "It declares dependency edges for stages or jobs and determines when they become eligible to start. The default success condition honors these dependencies. A custom condition should preserve a success check when downstream work requires an upstream success.",
+        "stages:\n- stage: Check\n  jobs:\n  - job: Inspect\n    steps:\n    - script: echo 'Checking the configuration'\n- stage: Report\n  dependsOn: Check\n  jobs:\n  - job: Summarize\n    steps:\n    - script: |\n        echo 'Checks passed'\n        echo 'Ready for review'"
+      ],
+      [
+        "Why might a variable disappear between steps while a file remains?",
+        "A script typically runs in its own process. A shell variable exported there does not automatically propagate into the next step, while files remain in the same job workspace. To send a value to a later job, declare and reference an output variable through the job dependency."
+      ]
+    ],
+    "summary": "Read pipeline YAML as a hierarchy of execution scopes. Verify the parsed structure and task schema, then inspect dependencies and conditions before interpreting run order.",
+    "practice": [
+      "Sketch a two-stage pipeline with Validate followed by Report and two shell commands in Validate. Locate where the two commands must be indented.",
+      "Put both command lines below a script block marked with a pipe inside the Validate job’s steps. Give Report an explicit Validate dependency, then inspect the job timeline to verify execution order."
+    ],
+    "quiz": [
+      "Where does a task’s inputs mapping belong?",
+      [
+        "Inside the task’s step item",
+        "Alongside the stages key",
+        "Directly inside the job before its steps key"
+      ],
+      0,
+      "The task and inputs are fields of one step item. A parseable YAML document still has to satisfy the Azure Pipelines schema."
+    ],
+    "refs": [
+      [
+        "YAML 1.2.2 specification",
+        "https://yaml.org/spec/1.2.2/"
+      ],
+      [
+        "Azure Pipelines stages",
+        "https://learn.microsoft.com/en-us/azure/devops/pipelines/process/stages"
+      ],
+      [
+        "Azure Pipelines jobs",
+        "https://learn.microsoft.com/en-us/azure/devops/pipelines/process/phases"
+      ],
+      [
+        "Microsoft YAML templates and examples",
+        "https://github.com/microsoft/azure-pipelines-yaml"
+      ]
+    ]
+  },
+  {
+    "id": "ado-pr-and-deploy-gates",
+    "track": "DevOps",
+    "title": "Pull request validation and deployment approvals",
+    "ids": [
+      79,
+      80,
+      89
+    ],
+    "intro": "Design a route from PR checks to an approved production deployment.",
+    "rows": [
+      [
+        "What starts PR validation in Azure Repos?",
+        "Use the target branch’s build validation policy to queue a pipeline for PR changes. In Azure Repos Git, push-based CI uses the YAML `trigger` configuration, and PR validation is configured through branch policies. GitHub repositories can use YAML `pr` triggers with Azure Pipelines."
+      ],
+      [
+        "Which checks give useful PR feedback?",
+        "Use TFLint for Terraform linting, Gitleaks for detected secrets, and an IaC scanner such as Trivy for common misconfigurations. Use cost estimates to flag items for review. A speculative plan can be helpful when the code and execution environment are trusted enough for its credentials."
+      ],
+      [
+        "What should a YAML branch condition cover?",
+        "Compare the full ref with `refs/heads/main` and preserve the dependency success check. PR validation can run against a ref under `refs/pull/`, and a main-branch condition can also pass on a manually queued run of main. Add a trigger reason condition if policy permits only specified trigger types.",
+        "condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/main'))"
+      ],
+      [
+        "Where should an approval boundary live?",
+        "Configure Approvals and Checks on a protected environment or service connection, outside YAML, with independently assigned approvers and controlled resource access. Branch control can reinforce the allowed ref. The environment name in YAML merely selects the resource, so create the checks on the resource beforehand."
+      ],
+      [
+        "How does manual validation differ from a resource check?",
+        "`ManualValidation@1` pauses a YAML agentless server job. Use it when that definition intentionally includes a human step. Resource checks govern use of the resource and are administered separately from the pipeline YAML."
+      ],
+      [
+        "What should a deployment approver review?",
+        "Review source revision, target, state scope, policy and cost findings, and approved plan changes. Check deletes and replacements with the resource owner. Create the final plan from the merged revision and require a fresh review if its contents change."
+      ]
+    ],
+    "summary": "PR policies control merging, pipeline conditions select when a stage can run, and protected-resource checks govern privileged deployment access. Match the approval to the plan the apply job will consume.",
+    "practice": [
+      "Design a flow for an Azure Repos Terraform repository that accepts PRs from contributors and protects the production connection.",
+      "Require build validation on main, run untrusted checks without privileged credentials, and create the deployment plan from the merged commit. Protect the production service connection and environment with independent checks. Verify that a PR cannot access deployment resources and that a main run must wait for approval."
+    ],
+    "quiz": [
+      "Which change makes approval a control owned by the production resource administrators?",
+      [
+        "Adding a display name containing the word approval",
+        "Configuring an approval on the production environment or service connection",
+        "Adding a merge checkbox to the PR description"
+      ],
+      1,
+      "Approvals and checks configured on the resource are evaluated for stages that consume it. This keeps the check under the resource owner’s control."
+    ],
+    "refs": [
+      [
+        "Stage, job and step conditions",
+        "https://learn.microsoft.com/en-us/azure/devops/pipelines/process/conditions?view=azure-devops"
+      ],
+      [
+        "Azure Repos pipeline triggers and validation",
+        "https://learn.microsoft.com/en-us/azure/devops/pipelines/repos/azure-repos-git"
+      ],
+      [
+        "Approvals and checks",
+        "https://learn.microsoft.com/en-us/azure/devops/pipelines/process/approvals"
+      ],
+      [
+        "Manual Validation task",
+        "https://learn.microsoft.com/en-us/azure/devops/pipelines/tasks/reference/manual-validation-v1"
+      ],
+      [
+        "TFLint source and examples",
+        "https://github.com/terraform-linters/tflint"
+      ],
+      [
+        "Gitleaks usage examples",
+        "https://github.com/gitleaks/gitleaks"
+      ],
+      [
+        "tfsec and its relationship to Trivy",
+        "https://github.com/aquasecurity/tfsec"
+      ]
+    ],
+    "fix": [
+      "Session 087 treats a main-only condition as proof that the job came from a merge and that its deployment is protected.",
+      "The condition matches the branch ref. Protect sensitive resources and identity independently, and check the trigger reason separately if the event type matters."
+    ]
+  },
+  {
+    "id": "ado-terraform-plan-handoff",
+    "track": "DevOps",
+    "title": "Transfer and apply a reviewed Terraform plan",
+    "ids": [
+      91,
+      92
+    ],
+    "intro": "Make separate Terraform jobs execute the exact infrastructure change that reviewers approved.",
+    "rows": [
+      [
+        "What does plan produce for an approval workflow?",
+        "Set the Terraform version, initialize the correct root and backend, check formatting and validation, and use `terraform plan -out=tfplan` to create a saved plan. Review the human-readable plan in an access-controlled location, treating it as potentially sensitive even with Terraform’s terminal redaction. The reviewed plan must be associated with the exact revision, target environment, and run."
+      ],
+      [
+        "What has to cross the agent boundary?",
+        "A second hosted job has a fresh VM. Publish a restricted pipeline artifact and explicitly select the artifact from the current run when downloading it. Follow HashiCorp’s archived working-directory guidance where local modules, generated files, or absolute paths are involved, and restore at the same absolute path with the same operating system, architecture, Terraform, and provider versions."
+      ],
+      [
+        "What should you protect in the handoff?",
+        "A saved plan and JSON rendered from it may contain sensitive values. Keep them out of Git and broad logs, restrict who can download them, and configure retention. Use environment-based credentials supported by the backend and provider, because backend configuration and the archived working directory can also contain secrets."
+      ],
+      [
+        "What does a same-run artifact transfer look like?",
+        "The first example step publishes a staged archive following the plan job, and the second belongs in a dependent apply job. A deployment job can also inject an automatic artifact download in its deploy hook. Verify the chosen artifact and path before unpacking or applying.",
+        "# End of the Plan job, after staging the archive\n- publish: $(Build.ArtifactStagingDirectory)/approved-workspace.tar.gz\n  artifact: terraform-workspace\n\n# In the dependent Apply job\n- download: current\n  artifact: terraform-workspace\n# Archive path is $(Pipeline.Workspace)/terraform-workspace/approved-workspace.tar.gz"
+      ],
+      [
+        "What does apply do after approval?",
+        "After restoring the workspace and authenticating the authorized identity, run `terraform apply tfplan` from the corresponding root. Terraform treats the supplied saved plan as approval for that plan. If the state changed and Terraform reports a stale plan, create and review a new plan before applying."
+      ],
+      [
+        "How do you rehearse this for an interview?",
+        "Draw the revision, scan, plan, artifact, approval, and apply sequence from memory. Describe one failure at each transition and its verification step. For example, explain why a replacement requires a reviewer’s attention and why a stale plan requires replanning."
+      ]
+    ],
+    "summary": "Treat the saved plan and its execution context as a controlled deployment artifact. Apply it in a compatible workspace after the approval and generate a new reviewed plan when the previous one is stale.",
+    "practice": [
+      "A plan succeeds on a hosted Linux runner, but Apply on another job reports that tfplan cannot be found. Sketch the repair and how you would verify it without applying changes.",
+      "Publish the controlled workspace archive after Plan and download that artifact from the same run. Restore it on a matching runner and path, verify Terraform and provider versions and target backend, and inspect the plan in a restricted job using terraform show."
+    ],
+    "quiz": [
+      "What command applies the exact saved plan after its protected approval?",
+      [
+        "terraform plan -out=tfplan",
+        "terraform apply -auto-approve",
+        "terraform apply tfplan"
+      ],
+      2,
+      "Passing the saved plan tells Terraform to execute its recorded changes. An apply without the filename first computes a new plan."
+    ],
+    "refs": [
+      [
+        "HashiCorp automation guidance",
+        "https://developer.hashicorp.com/terraform/tutorials/automation/automate-terraform"
+      ],
+      [
+        "Terraform plan command",
+        "https://developer.hashicorp.com/terraform/cli/commands/plan"
+      ],
+      [
+        "Terraform backend configuration",
+        "https://developer.hashicorp.com/terraform/language/backend"
+      ],
+      [
+        "Azure Pipeline Artifacts",
+        "https://learn.microsoft.com/en-us/azure/devops/pipelines/artifacts/pipeline-artifacts"
+      ],
+      [
+        "Microsoft Terraform task source and examples",
+        "https://github.com/microsoft/azure-pipelines-terraform"
+      ]
+    ],
+    "fix": [
+      "Session 091 writes tfplan in one hosted job and immediately references the same local file in a later deployment job.",
+      "Publish and download the plan and required workspace context explicitly. Apply the reviewed file with terraform apply tfplan."
+    ]
+  },
+  {
+    "id": "ado-parallel-jobs",
+    "track": "DevOps",
+    "title": "Parallel jobs and dependency graphs",
+    "ids": [
+      93
+    ],
+    "intro": "Calculate a pipeline’s critical path and decide where parallel execution can save time.",
+    "rows": [
+      [
+        "What are the YAML defaults for stages and jobs?",
+        "Stages run in declaration order by default, and an explicit empty dependency list removes a stage’s implicit predecessor. Jobs within a stage have no dependencies by default and can run concurrently when capacity is available. Steps within a job execute in sequence."
+      ],
+      [
+        "How do you make Plan wait for two independent checks?",
+        "Place Scan and Validate in separate jobs with no edges between them. Give Plan both jobs as dependencies. The default success check makes Plan eligible after both complete successfully.",
+        "jobs:\n- job: Scan\n  steps:\n  - script: echo 'Run scans'\n- job: Validate\n  steps:\n  - script: echo 'Run Terraform validation'\n- job: Plan\n  dependsOn: [Scan, Validate]\n  steps:\n  - script: echo 'Create the plan'"
+      ],
+      [
+        "What is the fastest runtime for paths of two and five minutes followed by two minutes of planning?",
+        "With two available slots and zero overhead, both input jobs start together and the slower path finishes at minute five. The dependent two-minute plan completes at minute seven. With one slot, the jobs can take nine minutes plus overhead."
+      ],
+      [
+        "When does a matrix help?",
+        "A matrix creates multiple instances of the same job with different variable sets, for example independent lint runs on two root modules. `maxParallel` limits concurrent matrix legs and available pool capacity still applies. Use explicit dependencies for jobs performing distinct work."
+      ],
+      [
+        "What work should share a lock?",
+        "Keep independent static checks separate and understand which jobs target the same backend state. Use Terraform backend locking for supported state operations, and consider an environment exclusive lock if deployment policy requires serialized stages. Separate environment state so independent deployments can proceed safely."
+      ]
+    ],
+    "summary": "Draw dependencies first, compute the longest path with enough runners, and check actual pool capacity against that estimate. A stage boundary coordinates jobs while a job supplies their steps’ execution context.",
+    "practice": [
+      "Three independent validations take one, four, and six minutes. A one-minute plan requires all three. Give the ideal run time with one slot and with three slots.",
+      "With one slot the floor is twelve minutes. With three slots the validations overlap and the plan can finish at minute seven. Compare a run timeline against those bounds to identify queueing and startup overhead."
+    ],
+    "quiz": [
+      "With available slots, what happens to two jobs in the same stage that declare no dependencies?",
+      [
+        "They can run in parallel",
+        "They always run top to bottom",
+        "The second job is skipped"
+      ],
+      0,
+      "Sibling jobs have no dependency edge by default. A pool bottleneck can still make them execute one at a time."
+    ],
+    "refs": [
+      [
+        "Jobs and matrix strategies",
+        "https://learn.microsoft.com/en-us/azure/devops/pipelines/process/phases"
+      ],
+      [
+        "Stages and dependencies",
+        "https://learn.microsoft.com/en-us/azure/devops/pipelines/process/stages"
+      ],
+      [
+        "Parallel-job capacity",
+        "https://learn.microsoft.com/en-us/azure/devops/pipelines/licensing/concurrent-jobs"
+      ]
+    ],
+    "fix": [
+      "Session 093 says stages and jobs both default to sequential execution and gives about five minutes for the sample parallel graph.",
+      "Stages default to sequential and sibling jobs default to independent. The five-minute validation path plus its dependent two-minute plan takes at least seven minutes."
+    ]
+  },
+  {
+    "id": "ado-reusable-pipelines",
+    "track": "DevOps",
+    "title": "Templates, environment choices, and variables",
+    "ids": [
+      90,
+      94
+    ],
+    "intro": "Reuse pipeline logic across sandbox and production while preserving a separate authorization boundary.",
+    "rows": [
+      [
+        "What belongs in a reusable template?",
+        "Put recurring validation or deployment logic in a steps, jobs, or stages template with a small input contract. Reference the appropriate template type at the matching YAML level. A shared secure baseline can use `extends` and an independently configured required template check."
+      ],
+      [
+        "When are parameters and variables evaluated?",
+        "Runtime parameters are typed choices evaluated during template expansion before jobs execute. `parameters` has no support for secrets. Variables are strings and can be evaluated with macro syntax before a task or with runtime expressions for conditions and values."
+      ],
+      [
+        "How can a queue-time parameter stay within intended values?",
+        "Declare a small allowlist and a safe default. Use it to select a known root or template branch and map each target to fixed protected resources through reviewed pipeline code. Keep destructive commands behind their own controlled workflow and approvals.",
+        "parameters:\n- name: target\n  type: string\n  default: dev\n  values: [dev, qa]\n\nsteps:\n- bash: echo 'Validating the selected root'\n  workingDirectory: $(Build.SourcesDirectory)/environments/${{ parameters.target }}"
+      ],
+      [
+        "What does a variable group linked to Key Vault fetch?",
+        "A linked group maps selected secret names from a supported Key Vault to pipeline variables and fetches their values at run time. Azure DevOps does not support this integration with Azure RBAC vaults behind private endpoints. Authorize the consuming pipeline and grant its connection access to those secrets. Update the group’s mapping when the set of selected secret names changes."
+      ],
+      [
+        "How can a cost gate fit into the template?",
+        "For covered resources, compare the proposed cost estimate with a baseline and route threshold breaches to the owner. Require human review alongside the estimate when production changes are sensitive. Pin trusted tool releases, and verify their integrity before including them in a privileged pipeline."
+      ]
+    ],
+    "summary": "Use typed choices for reviewed pipeline structure and authorized variables for configuration and secrets. Map each environment to its own root, state, identity, and deployment checks.",
+    "practice": [
+      "Create a design for validating dev and QA from the same pipeline while a protected production deployment reuses the same Terraform steps.",
+      "Define an allowlisted target and reuse a shared template for formatting and validation. Define production in a reviewed deployment stage with a fixed connection, its own backend, and protected checks. Verify selecting dev or QA cannot access the production service connection."
+    ],
+    "quiz": [
+      "Where should an API secret consumed by a task come from?",
+      [
+        "A runtime parameter default",
+        "An authorized secret variable mapped from a supported Key Vault",
+        "A plain-text template parameter"
+      ],
+      1,
+      "A group linked to a supported Key Vault can fetch selected secret values for the run. Typed parameters are expanded during parsing and do not support secret handling."
+    ],
+    "refs": [
+      [
+        "Resource approvals and checks",
+        "https://learn.microsoft.com/en-us/azure/devops/pipelines/process/approvals"
+      ],
+      [
+        "Reusable Azure Pipelines templates",
+        "https://learn.microsoft.com/en-us/azure/devops/pipelines/process/templates"
+      ],
+      [
+        "Runtime parameters",
+        "https://learn.microsoft.com/en-us/azure/devops/pipelines/process/runtime-parameters"
+      ],
+      [
+        "Azure Key Vault linked variable groups",
+        "https://learn.microsoft.com/en-us/azure/devops/pipelines/library/link-variable-groups-to-key-vaults"
+      ],
+      [
+        "Infracost setup and CI examples",
+        "https://github.com/infracost/infracost"
+      ]
+    ],
+    "fix": [
+      "Session 094 uses a queue-time action parameter to run Terraform plan, apply, or destroy through the same script.",
+      "Parameter choices constrain input values. Protect production apply and destroy through separately authorized workflows, identities, and resource checks."
+    ]
+  }
+]

@@ -1,0 +1,1137 @@
+[
+  {
+    "id": "entra-identities",
+    "track": "Azure",
+    "title": "Microsoft Entra ID and sign-in",
+    "ids": [
+      15,
+      16,
+      18,
+      19,
+      20
+    ],
+    "intro": "Trace an Azure request from signing in to receiving access.",
+    "rows": [
+      [
+        "What belongs to a tenant?",
+        "A Microsoft Entra tenant is a dedicated directory and identity boundary. It holds users, groups and application identities and provides authentication for Azure subscriptions associated with it."
+      ],
+      [
+        "What does an access token establish?",
+        "A client requests a token for a particular audience, such as Azure Resource Manager or Storage. The receiving service validates the token and applies its own authorization rules."
+      ],
+      [
+        "Which identity fits an employee, collaborator or app?",
+        "A member account represents an employee, and a collaborator can join as a guest through Entra B2B. An application can use a service principal, and an Azure workload can use a managed identity to obtain tokens without application-managed credentials."
+      ],
+      [
+        "How do groups help with onboarding and offboarding?",
+        "Assign access to a security group and update its membership as people join or leave. During offboarding, also review direct assignments, privileged access, active sessions and any workload credentials the person managed."
+      ],
+      [
+        "What do Microsoft Entra roles administer?",
+        "Directory roles grant operations over directory objects. User Administrator and Groups Administrator cover different areas, and Global Administrator has broad control over the directory. Use the narrow role for routine work."
+      ]
+    ],
+    "summary": "Entra ID establishes identity and issues audience-specific tokens. Each Azure service evaluates authorization for the requested operation.",
+    "practice": [
+      "Design access for an external reviewer who needs to inspect lab resources and an application that must read test blobs.",
+      "Invite the reviewer as a guest and assign an appropriate group Reader at the lab resource group. Give the workload a managed identity and Storage Blob Data Reader at the test container. Check effective assignments and remove the temporary access after the review."
+    ],
+    "quiz": [
+      "A user signs in to Azure and receives a 403 when listing blobs. What should they check first?",
+      [
+        "Whether the tenant has a custom domain",
+        "Their blob data permissions and token audience",
+        "Whether the application uses a public IP"
+      ],
+      1,
+      "Signing in establishes identity. A storage request still needs a token for Storage and an applicable data permission."
+    ],
+    "refs": [
+      [
+        "Azure RBAC overview",
+        "https://learn.microsoft.com/en-us/azure/role-based-access-control/overview"
+      ],
+      [
+        "Microsoft Entra roles and Azure roles",
+        "https://learn.microsoft.com/en-us/azure/role-based-access-control/rbac-and-directory-admin-roles"
+      ],
+      [
+        "Microsoft Learning GitHub lab on Entra identities",
+        "https://github.com/MicrosoftLearning/AZ-104-MicrosoftAzureAdministrator/blob/master/Instructions/Labs/LAB_01-Manage_Entra_ID_Identities.md"
+      ]
+    ],
+    "fix": [
+      "Session 020 treats group assignments as mandatory.",
+      "Azure RBAC supports direct assignments to users, groups, service principals and managed identities. Group-based access is a maintainable default for people."
+    ]
+  },
+  {
+    "id": "azure-hierarchy-rbac",
+    "track": "Azure",
+    "title": "Azure hierarchy and scoped RBAC",
+    "ids": [
+      15,
+      17,
+      18,
+      19,
+      20
+    ],
+    "intro": "Organize Azure resources and grant access at the scope where people need it.",
+    "rows": [
+      [
+        "What is the Azure Resource Manager scope order?",
+        "Management groups contain child management groups and subscriptions. A subscription contains resource groups, and those hold resources. The tenant root management group sits at the top of the management group hierarchy."
+      ],
+      [
+        "When would you create a subscription or resource group?",
+        "A subscription provides a boundary for billing attribution, quotas, policies and access. A resource group organizes resources with a common lifecycle. Budgets send alerts when thresholds are crossed, and spending limits depend on the subscription offer."
+      ],
+      [
+        "What makes an Azure role assignment?",
+        "Combine a security principal, a role definition and an assignment scope. Use IAM on that scope to inspect inherited and direct grants. An extra Reader assignment on a child group cannot subtract an inherited Contributor grant."
+      ],
+      [
+        "How do Reader, Contributor and Owner differ?",
+        "Reader views control-plane resources. Contributor manages resources, while Owner also has permission to assign roles at the assigned scope. Use narrower built-in service roles where practical."
+      ],
+      [
+        "Can a directory administrator manage subscriptions automatically?",
+        "Global Administrator manages the Entra directory. They can explicitly elevate to User Access Administrator at root scope to recover or delegate Azure access. Remove that elevated grant when the task is over."
+      ],
+      [
+        "Why can a resource manager be unable to read resource data?",
+        "ARM management operations and service data operations use different permissions. For example, Storage Blob Data Reader grants blob reads, and Azure Reader provides management-plane visibility of the storage account."
+      ]
+    ],
+    "summary": "The hierarchy determines inheritance. Check directory, resource management and data permissions at the layer where the operation fails.",
+    "practice": [
+      "Design management groups for shared connectivity, production apps and a training sandbox. Give trainees read access only to their own lab group.",
+      "Use management groups as policy boundaries and separate platform, production and sandbox subscriptions. Assign Reader to the trainee group on its lab resource group. Verify using IAM Check access on the lab and a sibling group."
+    ],
+    "quiz": [
+      "An engineer has Contributor at subscription scope and Reader on a child group. What happens when they update a resource in that group?",
+      [
+        "Reader overrides Contributor",
+        "Every resource requires an individual assignment",
+        "Contributor is inherited and the update succeeds if other controls permit it"
+      ],
+      2,
+      "Role grants are additive across inherited and direct assignments. Reader does not revoke a parent grant."
+    ],
+    "refs": [
+      [
+        "Azure and Entra roles",
+        "https://learn.microsoft.com/en-us/azure/role-based-access-control/rbac-and-directory-admin-roles"
+      ],
+      [
+        "Azure RBAC overview",
+        "https://learn.microsoft.com/en-us/azure/role-based-access-control/overview"
+      ],
+      [
+        "Landing zone design areas",
+        "https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/ready/landing-zone/design-areas"
+      ]
+    ],
+    "fix": [
+      "Session 018 describes Global Administrator as the top role across Azure.",
+      "Global Administrator manages the Entra directory. Azure resource roles have separate grants, with explicit elevation available for access recovery."
+    ]
+  },
+  {
+    "id": "azure-cli-iac",
+    "track": "Azure",
+    "title": "Azure CLI and infrastructure as code",
+    "ids": [
+      15,
+      20,
+      21,
+      22
+    ],
+    "intro": "Inspect Azure with the CLI and turn a verified deployment into repeatable code.",
+    "rows": [
+      [
+        "What does each Azure management interface provide?",
+        "The portal suits interactive discovery and inspection. Azure CLI and Azure PowerShell provide scriptable commands and are also available in Cloud Shell. Azure Resource Manager is the common control plane behind these interfaces."
+      ],
+      [
+        "What should you confirm after logging in?",
+        "Confirm the tenant and active subscription before running commands. Start with read-only inspection and use managed identity or workload identity federation for unattended jobs.",
+        "az login\naz account list --output table\naz account set --subscription '<approved lab subscription>'\naz account show --query '{name:name, tenant:tenantId}' --output table\naz group list --query '[].{name:name,location:location}' --output table"
+      ],
+      [
+        "What distinguishes imperative and declarative infrastructure?",
+        "An imperative script states operations and their order. A declarative template describes resource properties and relationships, and the engine calculates the operations. A script can be idempotent when it checks existing state and handles retries."
+      ],
+      [
+        "How do Bicep and Terraform deploy Azure infrastructure?",
+        "Bicep compiles to an ARM template for Azure Resource Manager. Terraform uses providers and a state mapping between resource addresses and remote objects. Use an ARM what-if or Terraform plan to review proposed effects."
+      ],
+      [
+        "How do you convert a trial into a deployment workflow?",
+        "Capture settings, access dependencies and verification steps during the trial. Parameterize the inputs, commit the code, review the proposed changes in a pull request and apply using a controlled pipeline identity."
+      ]
+    ],
+    "summary": "Use the CLI to understand the current environment and declarative templates with previews to review changes before execution.",
+    "practice": [
+      "Use an approved lab login to list resource groups. Sketch a deployment of the same small workload into two environments.",
+      "Confirm the tenant and subscription with az account show and compare the group list with the portal. Reuse one template with per-environment parameters and review both deployment previews before applying."
+    ],
+    "quiz": [
+      "A pull request changes a production network parameter. Which artifact best shows what the deployment will change?",
+      [
+        "A Bicep what-if result or Terraform plan for production",
+        "A screenshot of the CLI version",
+        "A successful authentication log"
+      ],
+      0,
+      "The preview evaluates the proposed changes for the target environment. A successful login only establishes access."
+    ],
+    "refs": [
+      [
+        "Deployment scripts in Bicep",
+        "https://learn.microsoft.com/en-us/azure/azure-resource-manager/bicep/deployment-script-bicep"
+      ],
+      [
+        "Bicep overview",
+        "https://learn.microsoft.com/en-us/azure/azure-resource-manager/bicep/overview"
+      ],
+      [
+        "Get started with Azure CLI",
+        "https://learn.microsoft.com/en-us/cli/azure/get-started-with-azure-cli"
+      ],
+      [
+        "What is Azure Resource Manager",
+        "https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/get-started/how-azure-resource-manager-works"
+      ]
+    ],
+    "fix": [
+      "Session 021 frames imperative automation as suitable only for small projects.",
+      "Choose tools by operation. A large declarative deployment can include imperative validation or migration steps."
+    ]
+  },
+  {
+    "id": "azure-storage-resilience",
+    "track": "Azure",
+    "title": "Storage services, tiers and redundancy",
+    "ids": [
+      23,
+      24
+    ],
+    "intro": "Choose a storage service, access tier and replication strategy for a workload.",
+    "rows": [
+      [
+        "Which services can a general-purpose storage account expose?",
+        "Blob Storage serves objects, Azure Files offers managed file shares, Queue Storage holds messages, and Table Storage holds structured NoSQL entities. The globally unique storage account name appears in the service endpoint names."
+      ],
+      [
+        "What changes when a blob moves to Archive?",
+        "Hot, Cool and Cold are online tiers for different access patterns. Archive needs rehydration before reads. Consider retrieval, operations, minimum retention and rehydration time alongside the monthly capacity price."
+      ],
+      [
+        "How do LRS and ZRS handle local failures?",
+        "LRS replicates within a single physical location in the primary region. ZRS synchronously replicates across availability zones in that region. Confirm account type and regional support."
+      ],
+      [
+        "What do GRS, GZRS and the RA variants add?",
+        "GRS adds asynchronous replication to a paired secondary region and uses LRS in the primary region. GZRS adds secondary-region replication with ZRS in the primary region. The RA variants allow reads from the secondary endpoint during normal operation."
+      ],
+      [
+        "How do resilience and recovery objectives shape the decision?",
+        "Zone redundancy covers a zone outage within a region. Geo-replication adds recovery options during a regional failure, and its asynchronous copy can lag. Add soft delete, versioning or backup to address accidental deletion and corruption."
+      ]
+    ],
+    "summary": "Choose the service for its interface, access tier for usage and latency, and redundancy for the failure you need to withstand.",
+    "practice": [
+      "Choose an account design for monthly reports that must remain readable immediately and withstand one zone failure.",
+      "Use Blob Storage in a supported region with ZRS and consider an online tier such as Cool after comparing usage and cost. Verify the redundancy setting and that a sample blob can be read without rehydration."
+    ],
+    "quiz": [
+      "Which configuration allows an app to read a secondary-region copy before storage account failover?",
+      [
+        "GRS",
+        "RA-GRS",
+        "ZRS"
+      ],
+      1,
+      "The RA variant exposes a read-only secondary endpoint. GRS by itself requires failover before the secondary becomes available as the primary."
+    ],
+    "refs": [
+      [
+        "Azure Storage redundancy",
+        "https://learn.microsoft.com/en-us/azure/storage/common/storage-redundancy"
+      ],
+      [
+        "Blob access tiers",
+        "https://learn.microsoft.com/en-us/azure/storage/blobs/access-tiers-overview"
+      ]
+    ],
+    "fix": [
+      "Sessions 023 and 024 describe GRS as maximum safety.",
+      "GRS adds an asynchronous regional copy. GZRS also adds primary zone resilience, and recovery settings address deletion and corruption separately."
+    ]
+  },
+  {
+    "id": "azure-vm-placement",
+    "track": "Azure",
+    "title": "VM components and availability",
+    "ids": [
+      24,
+      52,
+      54
+    ],
+    "intro": "Identify a VM’s dependencies and choose placement for the failures it must tolerate.",
+    "rows": [
+      [
+        "What are the main components of an Azure VM?",
+        "The VM defines compute size and operating system image. An OS disk holds the operating system, data disks hold application data, and a NIC has IP configurations associated with a VNet subnet."
+      ],
+      [
+        "Which geography choices need to line up?",
+        "A VNet is regional and can contain resources across zones in that region. A VM and its NIC are in the same location, and the NIC’s subnet belongs to a VNet in that location. Resource group metadata can be stored in a different region from its resources."
+      ],
+      [
+        "When do availability zones help?",
+        "A zone is a physically separate group of datacenters in a region. Run multiple instances across supported zones and put them behind resilient ingress to tolerate a zone failure. Check support for the selected VM size, disk and dependencies."
+      ],
+      [
+        "What protection does an availability set provide?",
+        "It distributes VMs across fault domains and update domains to reduce exposure to shared hardware failures and planned maintenance. Availability zones provide a larger physical failure boundary."
+      ],
+      [
+        "Where should a VM retain durable application state?",
+        "Use durable managed disks or an appropriate external data service. VM sizes with temporary disks use them for transient files, and their contents can be lost after events such as redeployment. Test restoration as well as availability."
+      ]
+    ],
+    "summary": "A resilient VM design covers its dependencies as well as compute instances. Match placement and data recovery to the failure boundary the business can tolerate.",
+    "practice": [
+      "Diagram two web VMs that must keep serving traffic after a zone outage.",
+      "Place instances in separate zones using one regional VNet and resilient ingress with health probes. Verify VM zone assignments and test that traffic continues after intentionally draining one backend in a lab."
+    ],
+    "quiz": [
+      "Which design is meant to tolerate a zone outage?",
+      [
+        "One VM with two attached data disks",
+        "Two VMs across availability zones with resilient ingress",
+        "Two VMs in one availability set"
+      ],
+      1,
+      "The surviving zone can continue serving requests if ingress and dependencies also survive. Fault domains within an availability set cover a different failure boundary."
+    ],
+    "refs": [
+      [
+        "Availability sets",
+        "https://learn.microsoft.com/en-us/azure/virtual-machines/availability-set-overview"
+      ],
+      [
+        "VM networking",
+        "https://learn.microsoft.com/en-us/azure/virtual-network/network-overview"
+      ],
+      [
+        "Storage redundancy",
+        "https://learn.microsoft.com/en-us/azure/storage/common/storage-redundancy"
+      ]
+    ]
+  },
+  {
+    "id": "landing-zone-design",
+    "track": "Azure",
+    "title": "Landing zones and migration design",
+    "ids": [
+      18,
+      49,
+      51,
+      53,
+      56,
+      57
+    ],
+    "intro": "Sketch a shared Azure foundation and the separate workload environments that use it.",
+    "rows": [
+      [
+        "What is an Azure landing zone?",
+        "A platform landing zone supplies shared governance, security, connectivity and management capabilities. A workload landing zone gives a team governed subscriptions and the integrations it needs to operate its application."
+      ],
+      [
+        "What belongs in the foundation design?",
+        "Decide billing and tenant setup, identity and access, resource organization, network connectivity, security, management, governance and platform automation. Translate these decisions into policy initiatives, privileged access, diagnostics, recovery standards and budgets."
+      ],
+      [
+        "How can enterprises organize subscriptions?",
+        "Group subscriptions with similar governance requirements. Platform subscriptions can own connectivity and monitoring. A shared hub can provide firewall, hybrid connectivity, Bastion and DNS, while spokes host application tiers."
+      ],
+      [
+        "How does application architecture change a workload landing zone?",
+        "A three-tier VM application needs segmentation, patching and dependable recovery. Containerized services may need registry, ingress, orchestration and scaling. Data, ML and agent workloads add their own compute, storage and access requirements."
+      ],
+      [
+        "What changes between greenfield and brownfield migrations?",
+        "Greenfield work creates a new environment with more freedom to choose topology and controls. Brownfield work starts with running infrastructure and requires dependency discovery, address analysis, policy rollout and coordinated cutovers. Compare rehost, replatform and refactor against business outcomes."
+      ],
+      [
+        "How do platform teams implement and run the design?",
+        "Keep modules, policies and subscription configuration in source control. Review previews, deploy a pilot and document access, monitoring, recovery and ownership. Use cloud-init for supported first-boot setup and a configuration system for ongoing enforcement."
+      ]
+    ],
+    "summary": "Platform landing zones provide reusable capabilities and workload landing zones provide environments that inherit the required controls. Start with discovery and build to the workload’s needs.",
+    "practice": [
+      "Sketch a landing zone for a legacy app with shared hybrid connectivity and separate test and production data.",
+      "Place the hub and gateway in a connectivity subscription and give each environment a workload subscription and spoke address space. Verify nonoverlapping networks, policy inheritance, monitoring ownership, access review and a rollback plan."
+    ],
+    "quiz": [
+      "Two application teams need independent releases and share a corporate VPN and centralized governance. Where should the shared capabilities live?",
+      [
+        "The first app’s resource group",
+        "Each developer’s personal subscription",
+        "A platform landing zone serving both workload landing zones"
+      ],
+      2,
+      "The platform landing zone gives shared capabilities a clear owner while allowing workload teams to release independently."
+    ],
+    "refs": [
+      [
+        "CAF management group design",
+        "https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/ready/landing-zone/design-area/resource-org-management-groups"
+      ],
+      [
+        "Azure landing zone overview",
+        "https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/ready/"
+      ],
+      [
+        "Landing zone design areas",
+        "https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/ready/landing-zone/design-areas"
+      ],
+      [
+        "Current IaC accelerator options on GitHub",
+        "https://github.com/MicrosoftDocs/cloud-adoption-framework/blob/main/docs/ready/landing-zone/implementation-options.md"
+      ],
+      [
+        "Azure AI workload landing zone on GitHub",
+        "https://github.com/Azure/bicep-ptn-aiml-landing-zone"
+      ]
+    ],
+    "fix": [
+      "Session 053 presents five fixed landing zone archetypes based on application technology.",
+      "The examples illustrate workload needs. CAF management group and policy archetypes reflect governance and connectivity requirements."
+    ]
+  },
+  {
+    "id": "azure-cidr",
+    "track": "Azure",
+    "title": "IP address planning and subnetting",
+    "ids": [
+      50,
+      51,
+      54
+    ],
+    "intro": "Calculate address capacity and plan nonoverlapping network ranges.",
+    "rows": [
+      [
+        "How does a CIDR prefix determine IPv4 capacity?",
+        "IPv4 has 32 bits. A prefix of length n leaves 32 minus n host bits, giving 2 to that power total addresses. A /24 has 256 total addresses and a /26 has 64."
+      ],
+      [
+        "Which addresses does Azure reserve in a subnet?",
+        "Azure reserves its first four addresses and its last address. For 10.20.1.0/24 those are .0, .1, .2, .3 and .255, leaving 251 assignable addresses."
+      ],
+      [
+        "Which IPv4 blocks are reserved for private use?",
+        "The RFC 1918 blocks are 10.0.0.0/8, 172.16.0.0/12 and 192.168.0.0/16. An internet default route uses 0.0.0.0/0, which matches every IPv4 destination and has the shortest possible prefix."
+      ],
+      [
+        "What do routers and DHCP do?",
+        "A router forwards a packet toward its destination using routing information. DHCP supplies network configuration to clients and can run on the same device as a router. In Azure, manage the assigned IP through the NIC’s IP configuration."
+      ],
+      [
+        "Why plan address space before peering or hybrid connectivity?",
+        "Overlapping ranges make paths ambiguous and prevent ordinary VNet peering. Inventory Azure and on-premises ranges, allocate space for workloads and dedicated service subnets, and reserve room for expansion."
+      ]
+    ],
+    "summary": "Calculate capacity at subnet level, account for Azure reservations and check every proposed range against networks it may need to reach.",
+    "practice": [
+      "From 10.20.0.0/16 allocate an app subnet for 50 addresses and a database subnet for 20 addresses. Verify their boundaries.",
+      "Use 10.20.1.0/26 with 59 usable addresses and 10.20.1.64/27 with 27 usable addresses. Their spans end at 10.20.1.63 and 10.20.1.95, so they fit the parent and do not overlap. Check any platform-specific subnet minimums separately."
+    ],
+    "quiz": [
+      "How many IPv4 addresses can Azure assign to resources in an ordinary /27 subnet?",
+      [
+        "32",
+        "30",
+        "27"
+      ],
+      2,
+      "A /27 has 32 addresses in total, and Azure reserves five in each subnet. Subtracting two would use a generic host-count convention and misses Azure’s three additional reservations."
+    ],
+    "refs": [
+      [
+        "DHCP address assignment",
+        "https://learn.microsoft.com/en-us/windows-server/networking/technologies/dhcp/dhcp-top"
+      ],
+      [
+        "Azure VNet FAQ",
+        "https://learn.microsoft.com/en-us/azure/virtual-network/virtual-networks-faq"
+      ],
+      [
+        "Microsoft Learning GitHub lab on VNet and DNS",
+        "https://github.com/MicrosoftLearning/AZ-104-MicrosoftAzureAdministrator/blob/master/Instructions/Labs/LAB_04-Implement_Virtual_Networking.md"
+      ]
+    ],
+    "fix": [
+      "Session 050 lists assigning addresses as a routing function.",
+      "Routing forwards packets. DHCP distributes network settings and is a separate function even when a device provides both."
+    ]
+  },
+  {
+    "id": "azure-vnet-routing",
+    "track": "Azure",
+    "title": "VNet routing, peering and hybrid access",
+    "ids": [
+      51,
+      52,
+      53,
+      54,
+      55,
+      57
+    ],
+    "intro": "Predict the route a packet takes within Azure and across a hybrid connection.",
+    "rows": [
+      [
+        "Can hosts in different subnets in the same VNet communicate?",
+        "Azure provides a system route for the VNet address space. An effective route provides a path, and NSGs, guest firewall rules and listening services determine whether the intended connection works."
+      ],
+      [
+        "What does VNet peering add?",
+        "Peering connects nonoverlapping VNets over the Microsoft backbone, including supported cross-region peering. Configure both directions and verify both appear Connected. A hub peered with two spokes does not make those spokes transitively reachable."
+      ],
+      [
+        "When do you use a route table in a hub-and-spoke design?",
+        "Attach a user-defined route table to the relevant source subnets to send selected prefixes via Azure Firewall or an appropriately configured network virtual appliance. Check return routing and allow forwarded traffic on peerings in the direction required by the topology."
+      ],
+      [
+        "How does Azure select a route?",
+        "Azure uses the most specific matching destination prefix. At equal prefix lengths it generally prefers a user-defined route, then BGP, then a system route. Inspect the NIC’s effective routes to confirm the actual path and service-specific behavior."
+      ],
+      [
+        "How do P2S, S2S and ExpressRoute differ?",
+        "Point-to-site connects an individual client to Azure. Site-to-site uses a VPN for network-to-network connectivity, while ExpressRoute uses a private provider circuit. In a peered design, configure gateway transit and remote gateway use on the appropriate sides."
+      ]
+    ],
+    "summary": "Peering adds direct connectivity between two VNets. Transit, filtering and hybrid routes each need deliberate configuration.",
+    "practice": [
+      "A workload in spoke A cannot reach a database in spoke B. Both spokes are peered to a shared hub. Draw a permitted path through centralized inspection.",
+      "Add routes for each spoke’s remote prefix with the hub firewall as next hop, allow forwarding across the required peerings and create a narrow firewall rule. Compare effective routes in both directions and test the database listening port from the authorized source."
+    ],
+    "quiz": [
+      "A hub is peered to two spokes and policy requires inspecting inter-spoke traffic. What enables the intended path?",
+      [
+        "A peering between the two spokes alone",
+        "Appropriate spoke routes via the hub firewall and forwarding permissions",
+        "Azure Private DNS links alone"
+      ],
+      1,
+      "Peering is nontransitive. Direct spoke peering can provide a separate uninspected path, which would bypass the required hub policy."
+    ],
+    "refs": [
+      [
+        "VNet peering",
+        "https://learn.microsoft.com/en-us/azure/virtual-network/virtual-network-peering-overview"
+      ],
+      [
+        "VNet traffic routing",
+        "https://learn.microsoft.com/en-us/azure/virtual-network/virtual-networks-udr-overview"
+      ],
+      [
+        "VPN Gateway overview",
+        "https://learn.microsoft.com/en-us/azure/vpn-gateway/vpn-gateway-about-vpngateways"
+      ],
+      [
+        "ExpressRoute overview",
+        "https://learn.microsoft.com/en-us/azure/expressroute/expressroute-introduction"
+      ],
+      [
+        "Microsoft Learning GitHub lab on intersite connectivity",
+        "https://github.com/MicrosoftLearning/AZ-104-MicrosoftAzureAdministrator/blob/master/Instructions/Labs/LAB_05-Implement_Intersite_Connectivity.md"
+      ]
+    ],
+    "fix": [
+      "Session 052 treats peering as the only inter-VNet path, and session 057 presents inspection through the hub as a universal design rule.",
+      "Peering, gateway-based connectivity and routed transit are available. Direct spoke peering is technically possible and should follow the organization’s inspection requirements."
+    ]
+  },
+  {
+    "id": "nsg-bastion",
+    "track": "Azure",
+    "title": "NSG rules and private VM administration",
+    "ids": [
+      54,
+      55,
+      57
+    ],
+    "intro": "Filter workload traffic and provide administrative access to private VMs.",
+    "rows": [
+      [
+        "How does an NSG evaluate traffic?",
+        "Rules match source, destination, protocol and ports in a direction. Azure applies the first matching rule, starting with the lowest priority number. NSGs are stateful, so the return path of an allowed flow needs no separate reverse allow rule."
+      ],
+      [
+        "What happens when both a subnet and NIC have an NSG?",
+        "The flow must pass both NSGs. With inbound traffic, Azure evaluates subnet NSG and then NIC NSG, and outbound traffic uses the reverse order. Effective security rules combine the applied controls for inspection."
+      ],
+      [
+        "What do service tags and application security groups buy you?",
+        "Service tags stand for Azure-managed sets of IP prefixes, such as the Load Balancer probe source. Application security groups group selected NICs logically as roles such as web servers. Use the applicable type when writing a scoped rule."
+      ],
+      [
+        "How does Azure Bastion reach a VM?",
+        "The client connects over HTTPS to Bastion, and Bastion connects privately to the VM using SSH or RDP. The VM needs permissions for the operator and an allowed path from the Bastion subnet to its listening port. The VM can use only a private IP."
+      ],
+      [
+        "How do you design Bastion in a hub?",
+        "A dedicated Bastion uses an AzureBastionSubnet of /26 or larger and supports peered workloads subject to configuration. The Developer SKU uses shared infrastructure and has no peered VNet support. Premium supports a private-only deployment when the client has private reachability."
+      ],
+      [
+        "How do you troubleshoot a private VM session?",
+        "Verify the client path to Bastion, the target and permissions, then the target NIC’s effective routes and NSGs. Use Network Watcher IP flow verify or Connection troubleshoot, and inspect the guest firewall and SSH or RDP listener."
+      ]
+    ],
+    "summary": "Keep administrative access on a dedicated path and grant only the required traffic in workload NSGs. Verify routing, Azure filtering and the guest listener independently.",
+    "practice": [
+      "Allow engineers to administer a private Linux VM and verify its internal Nginx service without exposing SSH to the internet.",
+      "Use a dedicated Bastion in the same or peered network and allow TCP 22 from its subnet as required. Inspect the NIC for a private-only IP configuration and verify the Bastion session. Test port 80 from the intended app or test subnet and confirm other sources fail according to policy."
+    ],
+    "quiz": [
+      "A subnet NSG allows TCP 22 from Bastion, and the NIC NSG denies the same flow. What is the result?",
+      [
+        "SSH is denied",
+        "SSH is allowed because subnet rules apply first",
+        "Bastion selects RDP automatically"
+      ],
+      0,
+      "The flow must pass both applicable NSGs. Rule priority applies within each NSG and cannot override a deny in the other."
+    ],
+    "refs": [
+      [
+        "NSG evaluation and default rules",
+        "https://learn.microsoft.com/en-us/azure/virtual-network/network-security-groups-overview"
+      ],
+      [
+        "Bastion architecture",
+        "https://learn.microsoft.com/en-us/azure/bastion/design-architecture"
+      ],
+      [
+        "Bastion SKU comparison",
+        "https://learn.microsoft.com/en-us/azure/bastion/bastion-sku-comparison"
+      ],
+      [
+        "Microsoft Learning GitHub lab on VNet and NSG",
+        "https://github.com/MicrosoftLearning/AZ-104-MicrosoftAzureAdministrator/blob/master/Instructions/Labs/LAB_04-Implement_Virtual_Networking.md"
+      ]
+    ]
+  },
+  {
+    "id": "azure-load-balancer",
+    "track": "Azure",
+    "title": "Layer 4 Load Balancer and outbound NAT",
+    "ids": [
+      58,
+      59,
+      60
+    ],
+    "intro": "Publish a TCP or UDP service across healthy backends and design its outbound access.",
+    "rows": [
+      [
+        "What are the four components of an inbound load-balancing rule?",
+        "The frontend IP and port receive traffic, the backend pool identifies targets, and the probe determines backend eligibility. A rule maps the frontend protocol and port to a backend port using that pool and probe."
+      ],
+      [
+        "How does Azure Load Balancer distribute traffic?",
+        "The default hash uses source IP, source port, destination IP, destination port and protocol. Traffic stays with its assigned backend for the flow. Client affinity changes the hashing inputs and repeated requests on the same connection can produce one backend consistently."
+      ],
+      [
+        "What do probes measure?",
+        "A TCP probe verifies that a connection opens. HTTP or HTTPS probes require an HTTP 200 response from the configured path. Allow the intended probe and client flow in the NSG and guest firewall, and choose a health endpoint that represents the service’s readiness."
+      ],
+      [
+        "How do multiple frontends help?",
+        "Each public or internal frontend can have independent rules, pools and probes. For example, a public TCP 8090 frontend can map to TCP 80 on two private web VM interfaces, while a different frontend serves an internal workload."
+      ],
+      [
+        "How do private VMs reach the internet?",
+        "Associate a NAT Gateway with their subnet and provide public egress IPs or prefixes. It provides outbound source NAT and allows response traffic for established flows. Inbound publishing uses a separate resource such as a load balancer."
+      ],
+      [
+        "When would you scale vertically or horizontally?",
+        "Vertical scaling changes an instance’s capacity and may require downtime. Horizontal scaling adds instances and benefits from external state, probe-driven routing and demand testing. Use concurrent connections in an authorized lab with JMeter to observe errors, latency and distribution."
+      ]
+    ],
+    "summary": "Build ingress with a frontend, rule, probe and pool. Decide egress explicitly and measure backend health and traffic under multiple independent flows.",
+    "practice": [
+      "Design two private Nginx VMs behind a public frontend on TCP 8090 and give them outbound package access. Verify the failover behavior.",
+      "Map TCP 8090 to TCP 80 using a Standard Load Balancer, attach a NAT Gateway to the workload subnet, and allow appropriately scoped probe and traffic rules. Open several independent client connections, then stop one backend in the lab and confirm the probe and new flows use the surviving VM. Remove lab resources after testing."
+    ],
+    "quiz": [
+      "An operator keeps refreshing one browser connection and always sees the same VM. Both health probes are green. What is the first useful next step?",
+      [
+        "Reconfigure the probe to return HTTP 500",
+        "Give each VM a public IP",
+        "Test multiple independent connections and review distribution mode"
+      ],
+      2,
+      "The default hash works per flow. Refreshing a reused connection is an unreliable way to measure distribution."
+    ],
+    "refs": [
+      [
+        "Load Balancer distribution modes",
+        "https://learn.microsoft.com/en-us/azure/load-balancer/distribution-mode-concepts"
+      ],
+      [
+        "Load Balancer health probes",
+        "https://learn.microsoft.com/en-us/azure/load-balancer/load-balancer-custom-probe-overview"
+      ],
+      [
+        "Azure NAT Gateway",
+        "https://learn.microsoft.com/en-us/azure/nat-gateway/nat-overview"
+      ],
+      [
+        "Microsoft Learning GitHub lab on network traffic management",
+        "https://github.com/MicrosoftLearning/AZ-104-MicrosoftAzureAdministrator/blob/master/Instructions/Labs/LAB_06-Implement_Network_Traffic_Management.md"
+      ]
+    ],
+    "fix": [
+      "Sessions 058 and 060 expect round-robin or alternating responses.",
+      "Azure Load Balancer distributes flows using a hash. A single client can repeatedly reach the same target, especially over a reused connection."
+    ]
+  },
+  {
+    "id": "application-gateway",
+    "track": "Azure",
+    "title": "Application Gateway routing and TLS",
+    "ids": [
+      61,
+      62
+    ],
+    "intro": "Route web requests by hostname or path and validate TLS from client to backend.",
+    "rows": [
+      [
+        "When do you need Application Gateway?",
+        "The gateway is a regional application-layer load balancer for web traffic. It can inspect the host and path, terminate TLS and use WAF on the appropriate SKU. Allocate its own dedicated subnet."
+      ],
+      [
+        "Which components carry an HTTP request to a backend?",
+        "A frontend IP and port receive the request. A listener matches protocol and hostname, a routing rule selects a backend pool and settings, and a probe decides whether the target is healthy. Where multiple rules overlap, check the match conditions and priority."
+      ],
+      [
+        "How do you host two sites on one frontend IP?",
+        "Point both DNS names at the frontend, configure one multi-site listener for each hostname, and map each listener to the intended pool. Use a path-based rule for paths such as /images and /api when one hostname needs more than one pool."
+      ],
+      [
+        "What does TLS termination change?",
+        "The frontend TLS session ends at the gateway, which presents a certificate matching the client hostname. Configure backend HTTPS for an encrypted second hop and ensure the backend’s name, trust chain and health probe settings agree."
+      ],
+      [
+        "How do regional and global services differ?",
+        "Application Gateway handles regional web routing. Front Door handles global HTTP or HTTPS edge routing. Traffic Manager returns a DNS answer to steer clients toward endpoints, so the client connection goes to the chosen endpoint."
+      ],
+      [
+        "Where do you start with a 502 response?",
+        "Check backend health and the expected rule, backend port and host header. Verify routing and firewall paths, and inspect TLS trust and hostname validation if the gateway uses HTTPS to the backend."
+      ]
+    ],
+    "summary": "Listeners identify incoming web traffic, rules choose the target, and backend settings and probes determine how the request is forwarded.",
+    "practice": [
+      "Sketch docs.example.com and shop.example.com on a single frontend with HTTPS throughout. Plan a test before changing public DNS.",
+      "Use two HTTPS listeners, matching certificates or a certificate covering both names, and independent backend pools and probes. In an owned lab, use curl with the resolve option to target the gateway while sending the intended hostname. Verify each site’s response and check both backend health results."
+    ],
+    "quiz": [
+      "Both DNS names resolve to the gateway, but shop.example.com always serves the docs backend. Which configuration should you inspect first?",
+      [
+        "The NAT Gateway’s outbound IP prefix",
+        "The listener hostnames and routing rule priorities",
+        "The number of availability sets"
+      ],
+      1,
+      "The frontend is reachable, so a catch-all listener or incorrect rule mapping may send the request to the wrong pool."
+    ],
+    "refs": [
+      [
+        "Application Gateway overview",
+        "https://learn.microsoft.com/en-us/azure/application-gateway/application-gateway-introduction"
+      ],
+      [
+        "Gateway components",
+        "https://learn.microsoft.com/en-us/azure/application-gateway/application-gateway-components"
+      ],
+      [
+        "Azure load balancing options",
+        "https://learn.microsoft.com/en-us/azure/architecture/guide/technology-choices/load-balancing-overview"
+      ],
+      [
+        "Microsoft Learning GitHub lab on traffic management",
+        "https://github.com/MicrosoftLearning/AZ-104-MicrosoftAzureAdministrator/blob/master/Instructions/Labs/LAB_06-Implement_Network_Traffic_Management.md"
+      ]
+    ]
+  },
+  {
+    "id": "azure-key-vault",
+    "track": "Azure",
+    "title": "Key Vault data access and recovery",
+    "ids": [
+      95
+    ],
+    "intro": "Give a workload controlled access to secrets, keys or certificates and plan for accidental deletion.",
+    "rows": [
+      [
+        "What belongs in secrets, keys and certificates?",
+        "A secret is a value such as an application credential. A key supports cryptographic operations such as signing or encryption, and a certificate packages an X.509 identity with lifecycle details. Review the vault SKU and key type if hardware-backed protection is required."
+      ],
+      [
+        "What is the difference between vault management and data access?",
+        "The control plane covers creating and configuring the vault. The data plane covers work with secrets, keys and certificates. Key Vault Contributor can manage the vault, and Key Vault Secrets User can read secret contents when the vault uses Azure RBAC and the assignment applies."
+      ],
+      [
+        "How do vault access policies and Azure RBAC differ?",
+        "An access policy assigns selected key, secret and certificate operations to a principal at vault level. In the Azure RBAC model, built-in or custom data roles grant the relevant operations at supported scopes. Use separate vaults per application and environment when practical."
+      ],
+      [
+        "How do identity and network controls fit together?",
+        "A managed identity obtains its own token and needs the applicable data role. The client still needs network access through a permitted vault endpoint. If using Private Link, verify private name resolution and explicitly configure the desired public-access setting."
+      ],
+      [
+        "What happens after a vault or secret is deleted?",
+        "Soft delete makes the deleted vault or object recoverable during retention. Purge protection prevents permanent deletion until that retention ends. If you recover a deleted vault, recreate deleted dependent configurations such as role assignments and Event Grid subscriptions where applicable."
+      ]
+    ],
+    "summary": "Protect vault contents with both a network path and a dedicated data permission. Pair least-privilege access with a tested recovery plan.",
+    "practice": [
+      "An app should read one environment’s deployment secret. Design its access and a test that avoids logging the value.",
+      "Use the app’s managed identity and assign Key Vault Secrets User to its environment vault. Verify DNS and reachability, then use the application’s identity to retrieve a dummy secret and record success only. Test a dummy recovery in an approved lab, or trace the retention and recovery process on paper."
+    ],
+    "quiz": [
+      "An engineer can change vault tags but cannot read secret contents. What should be checked?",
+      [
+        "The Key Vault data-plane permission model and relevant data role",
+        "Whether all keys are hardware-backed",
+        "Whether the VM is part of an availability set"
+      ],
+      0,
+      "Vault management permissions cover ARM operations. Reading a secret requires permission on the vault data plane."
+    ],
+    "refs": [
+      [
+        "Key Vault overview",
+        "https://learn.microsoft.com/en-us/azure/key-vault/general/overview"
+      ],
+      [
+        "Key Vault RBAC guide",
+        "https://learn.microsoft.com/en-us/azure/key-vault/general/rbac-guide"
+      ],
+      [
+        "Key Vault soft delete and purge protection",
+        "https://learn.microsoft.com/en-us/azure/key-vault/general/soft-delete-overview"
+      ],
+      [
+        "Private PaaS access design",
+        "https://learn.microsoft.com/en-us/azure/networking/design-guide/private-platform-as-a-service"
+      ]
+    ],
+    "fix": [
+      "Session 095 describes vault access policies as all-or-nothing and all vault objects as HSM-backed.",
+      "Policies can select operations per object type at vault scope. Hardware backing depends on service tier and key type."
+    ]
+  },
+  {
+    "id": "dns-resolution",
+    "track": "Azure",
+    "title": "DNS recursion and Azure private zones",
+    "ids": [
+      97,
+      99,
+      101
+    ],
+    "intro": "Trace a hostname lookup and verify that internal clients see the intended DNS answer.",
+    "rows": [
+      [
+        "What happens during a public lookup with an empty cache?",
+        "An application asks the configured recursive resolver. The resolver follows referrals from a root server to the top-level domain and then to the authoritative server. It returns the result to the client and caches data according to TTL."
+      ],
+      [
+        "Which records are useful during troubleshooting?",
+        "A and AAAA map names to IPv4 and IPv6 addresses. CNAME creates an alias to another name, and NS delegates a zone to its authoritative servers. MX selects mail exchangers, TXT commonly holds verification or mail policy data, and PTR supports reverse lookup."
+      ],
+      [
+        "How do you publish a public DNS zone?",
+        "Create the zone and records with an authoritative DNS provider such as Azure DNS. For a registered domain, update the registrar’s name server delegation. Use dig or nslookup to check the answer and identify the queried resolver.",
+        "dig portal.example.com A\nnslookup portal.example.com"
+      ],
+      [
+        "How does Private DNS choose where an answer is visible?",
+        "Link an Azure Private DNS zone to each VNet that should resolve it using Azure-provided DNS. Autoregistration adds VM records for linked registration networks. A resolution-only link serves existing records without registering the network’s VMs. These read-only examples assume a sample resource group and zone in your selected subscription.",
+        "az network private-dns zone list -o table\naz network private-dns link vnet list -g dns-lab -z corp.example.com -o table\naz network private-dns record-set a list -g dns-lab -z corp.example.com -o table"
+      ],
+      [
+        "What does split-horizon DNS do?",
+        "A public zone can publish a public application IP, and a private zone with the same name can return a private IP within the intended networks. Ensure the private zone holds the names internal clients need and confirm how missing records will be handled."
+      ],
+      [
+        "How do custom and hybrid resolvers fit?",
+        "Clients configured with custom DNS query that server. For hybrid name resolution, send selected on-premises queries to an Azure DNS Private Resolver inbound endpoint reachable over VPN or ExpressRoute. Use an outbound endpoint and linked forwarding ruleset for selected names from Azure to on-premises DNS."
+      ]
+    ],
+    "summary": "DNS answers depend on the resolver and zone view. Test the name from the same network and DNS settings the workload uses, then test transport and application access independently.",
+    "practice": [
+      "Design portal.example.com with a public address outside Azure and 10.20.1.4 for a private desktop in a linked VNet.",
+      "Create records in the relevant public and private zones and link the private zone to the desktop VNet. Query the same name from each network and compare both answers and the resolver shown. An internal DNS result still requires reachability and an allowed service port."
+    ],
+    "quiz": [
+      "Public users get the right address. Clients on a peered VNet get the public IP instead of the intended private IP. What is likely missing?",
+      [
+        "A new public domain registration",
+        "A route to a root DNS server",
+        "A private zone link to the client VNet or correctly configured conditional forwarding"
+      ],
+      2,
+      "Peering supplies IP reachability. The client’s resolver still needs the relevant private DNS view."
+    ],
+    "refs": [
+      [
+        "Private endpoint DNS integration",
+        "https://learn.microsoft.com/en-us/azure/private-link/private-endpoint-dns-integration"
+      ],
+      [
+        "Azure DNS overview",
+        "https://learn.microsoft.com/en-us/azure/dns/dns-overview"
+      ],
+      [
+        "Azure Private DNS overview",
+        "https://learn.microsoft.com/en-us/azure/dns/private-dns-overview"
+      ],
+      [
+        "Azure DNS Private Resolver",
+        "https://learn.microsoft.com/en-us/azure/dns/dns-private-resolver-overview/"
+      ],
+      [
+        "Microsoft GitHub private DNS scenarios",
+        "https://github.com/MicrosoftDocs/azure-docs/blob/main/articles/dns/private-dns-scenarios.md"
+      ]
+    ],
+    "fix": [
+      "Session 099 treats Azure Private DNS zones as mandatory with every private endpoint.",
+      "Clients need the intended private name resolution. Azure Private DNS zones and their links are one option, and properly configured custom DNS can supply the answer."
+    ]
+  },
+  {
+    "id": "service-endpoints",
+    "track": "Azure",
+    "title": "Service endpoints and PaaS network rules",
+    "ids": [
+      96,
+      101,
+      102
+    ],
+    "intro": "Select a network access model based on which clients need to reach a PaaS resource.",
+    "rows": [
+      [
+        "Does a public service name grant public access to data?",
+        "A public name and public IP show how the service can be addressed. The network policy and data authorization decide whether a request succeeds. Storage can restrict the public network path to selected sources and still require a data role."
+      ],
+      [
+        "What does a service endpoint change?",
+        "Enable the supported service endpoint on a VNet subnet and add that subnet to the PaaS resource’s virtual network rules. Traffic from the enabled subnet uses a service endpoint route over the Azure backbone. DNS still resolves the service hostname to a public address."
+      ],
+      [
+        "Who can inherit the service endpoint through peering?",
+        "The service endpoint identifies the originating enabled subnet. A peered workload subnet normally needs its own service endpoint and corresponding resource rule. Hybrid on-premises traffic needs a separate supported access design."
+      ],
+      [
+        "When would you use a private endpoint?",
+        "Choose Private Link when clients require a target-specific private IP or access from peered or hybrid networks through private routes. Check service and subresource support, private DNS resolution, connection approval and separate public network policy."
+      ],
+      [
+        "What does a storage service endpoint policy add?",
+        "Where supported, a subnet service endpoint policy restricts outbound access through the endpoint to authorized storage resources. The storage account firewall controls inbound network access to that account. Their different directions matter when assessing exfiltration risk."
+      ]
+    ],
+    "summary": "A service endpoint adds subnet identity and backbone routing to a public service endpoint. Private Link provides a private address tied to a particular resource and subresource.",
+    "practice": [
+      "Evaluate a single Azure subnet with access to one storage account today and an on-premises application that must use the same account privately later.",
+      "Start with a service endpoint and permitted subnet for the Azure-only phase if it satisfies the requirements. Design a Blob private endpoint, hybrid route and DNS forwarding for the later phase. From each required client, verify DNS, connectivity, data authorization and the intended public network restriction."
+    ],
+    "quiz": [
+      "Which observation is expected after enabling a Storage service endpoint and configuring the resource’s virtual network rule?",
+      [
+        "Blob DNS continues to resolve to a public address",
+        "A NIC with a private IP appears in the subnet",
+        "Every peered subnet inherits access"
+      ],
+      0,
+      "A service endpoint adds a private service route and subnet identity. A subnet NIC with a private address belongs to the private endpoint model."
+    ],
+    "refs": [
+      [
+        "Private endpoint access controls",
+        "https://learn.microsoft.com/en-us/azure/private-link/private-endpoint-overview#network-security-of-private-endpoints"
+      ],
+      [
+        "Private Link FAQ",
+        "https://learn.microsoft.com/en-us/azure/private-link/private-link-faq"
+      ],
+      [
+        "Azure service endpoints",
+        "https://learn.microsoft.com/en-us/azure/virtual-network/virtual-network-service-endpoints-overview"
+      ],
+      [
+        "Private PaaS access design",
+        "https://learn.microsoft.com/en-us/azure/networking/design-guide/private-platform-as-a-service"
+      ]
+    ],
+    "fix": [
+      "Session 096 says that adding a private endpoint completely disables public exposure.",
+      "A private endpoint adds a separately reachable path. Set the service’s public network access and firewall rules explicitly."
+    ]
+  },
+  {
+    "id": "azure-private-link",
+    "track": "Azure",
+    "title": "Private endpoints across Azure and on-premises",
+    "ids": [
+      99,
+      101,
+      102
+    ],
+    "intro": "Design and verify a hub-hosted private endpoint used by a workload in another network.",
+    "rows": [
+      [
+        "What owns the endpoint’s private IP?",
+        "Azure creates a private endpoint NIC in the chosen subnet and ties it to a supported service resource and subresource. The service’s existing public name remains the normal name clients use. Endpoint approval is required and can be automatic with suitable permissions."
+      ],
+      [
+        "Why does the subresource matter?",
+        "A Blob private endpoint maps reachability for Blob Storage. Plan separate endpoints for other required storage subresources such as Files, and check both Blob and DFS needs for hierarchical namespace workloads."
+      ],
+      [
+        "How does private resolution work for a storage account?",
+        "Query its usual blob.core.windows.net name. For a private endpoint, the DNS chain includes a privatelink.blob.core.windows.net alias. The client’s private DNS view supplies an A record for the endpoint NIC IP, which a DNS zone group can manage."
+      ],
+      [
+        "How can a hub endpoint serve a spoke and on-premises clients?",
+        "Verify bidirectional network connectivity, route and policy checks for the endpoint IP. Link the private zone to networks using Azure-provided DNS where needed. Configure on-premises conditional forwarding for the relevant public service suffix to an Azure Private Resolver inbound endpoint or a suitable DNS forwarder."
+      ],
+      [
+        "What order isolates the problem during testing?",
+        "From the affected workload, resolve the canonical service name and compare it with the endpoint NIC IP. Verify TCP 443 and TLS with the canonical name, then perform an authenticated read of an allowed test object. A service error such as 403 shows the client reached an HTTP endpoint and requires further policy or identity checks. Substitute your lab account name below. The HTTP request is unauthenticated.",
+        "nslookup examplestorage.blob.core.windows.net\ncurl -I --connect-timeout 5 https://examplestorage.blob.core.windows.net/"
+      ],
+      [
+        "What is a safe lab lifecycle?",
+        "Use an approved subscription and dedicated lab resource group, apply minimal grants and check charges and device access. Remove lab resources and temporary assignments after testing. Inventory shared DNS and related resources before cleanup so other workloads retain their dependencies."
+      ]
+    ],
+    "summary": "Private Link succeeds when the connection is approved and clients have the right DNS answer, a route to the endpoint and permission to access the service data.",
+    "practice": [
+      "Draw a workload VM in 10.30.0.0/16 using a Blob private endpoint at 10.20.1.4 in a hub. The account has public network access disabled.",
+      "Peer the networks, approve the Blob endpoint and link the private zone where client DNS can consult it. Resolve the regular hostname from the workload VM and expect 10.20.1.4. Confirm TCP and a permitted blob read from the workload, then verify an external client cannot read through the public endpoint."
+    ],
+    "quiz": [
+      "An application in a peered spoke resolves its storage hostname to a public IP even though the private endpoint is approved. What should you check first?",
+      [
+        "The private DNS zone link or resolver forwarding for the spoke",
+        "A new Key Vault certificate",
+        "A larger endpoint subnet"
+      ],
+      0,
+      "The public IP result points first to client DNS visibility or forwarding. Peering and approval cannot by themselves change the resolver’s view."
+    ],
+    "refs": [
+      [
+        "Private endpoint overview",
+        "https://learn.microsoft.com/en-us/azure/private-link/private-endpoint-overview"
+      ],
+      [
+        "Private endpoint DNS zone values",
+        "https://learn.microsoft.com/en-us/azure/private-link/private-endpoint-dns"
+      ],
+      [
+        "Azure DNS Private Resolver",
+        "https://learn.microsoft.com/en-us/azure/dns/dns-private-resolver-overview/"
+      ],
+      [
+        "Azure Storage private endpoints on GitHub",
+        "https://github.com/MicrosoftDocs/azure-docs/blob/main/articles/storage/common/storage-private-endpoints.md"
+      ],
+      [
+        "Azure Samples GitHub reference for a published Private Link Service",
+        "https://github.com/Azure-Samples/azure-private-link-service"
+      ]
+    ],
+    "fix": [
+      "Sessions 101 and 102 describe private endpoints as removing the public service IP or establishing compliance by themselves.",
+      "The public endpoint can remain addressable in DNS. Configure public access separately and validate DNS, connectivity, identity and applicable governance controls."
+    ]
+  },
+  {
+    "id": "azure-incident-response",
+    "track": "Azure",
+    "title": "Service health and incident runbooks",
+    "ids": [
+      49,
+      101,
+      102
+    ],
+    "intro": "Turn a failed-order incident into an observable, verified response workflow.",
+    "rows": [
+      [
+        "Which signal should page an operator?",
+        "Choose a customer-facing error-rate, latency or synthetic transaction threshold over a meaningful window. Add correlated application logs, database pool metrics and connection diagnostics to explain what changed."
+      ],
+      [
+        "How does an alert initiate follow-up work?",
+        "An Azure Monitor alert rule can call an action group. Actions can notify an operator or invoke a Logic App, Azure Function or other supported destination. Use a stable incident key to deduplicate tickets and correlate state changes."
+      ],
+      [
+        "How do you distinguish DNS, connectivity and application failures?",
+        "Run checks from the affected workload path. Compare the application hostname answer, test the intended service port, then check TLS and authenticate to the dependency. Correlate the first failing step with application logs and recent changes before choosing a response."
+      ],
+      [
+        "What should an operational runbook do before changing anything?",
+        "Gather evidence and verify that preconditions match the documented failure mode. Use a scoped identity, bound retries and an approval gate for changes that affect production. Keep a record of the action and a rollback path."
+      ],
+      [
+        "When is the incident ready to close?",
+        "Verify a synthetic order reaches the expected business state through the same path customers use. Check error rate and latency over a recovery window and confirm the backlog is stable before resolving the ticket. Retain the evidence for the incident review."
+      ]
+    ],
+    "summary": "Use customer-facing signals to detect an incident, facts from the affected path to choose a response, and business-level verification to confirm recovery.",
+    "practice": [
+      "Design a response to a surge in checkout errors immediately after changing a private endpoint’s DNS integration.",
+      "Notify and deduplicate from Azure Monitor, then compare DNS answers and connectivity from the workload before changing the system. If the approved rollback restores the missing zone link, verify private DNS, authenticated dependency access and successful synthetic checkout before closing."
+    ],
+    "quiz": [
+      "After an approved remediation, the homepage returns HTTP 200 but checkout still reports failures. What should the runbook do?",
+      [
+        "Close the incident based on HTTP 200",
+        "Verify the checkout transaction and recovery-window error rate before closing",
+        "Repeat the same remediation blindly"
+      ],
+      1,
+      "An HTTP 200 from the homepage proves a different path works. The incident concerns checkout, so success requires verifying that transaction."
+    ],
+    "refs": [
+      [
+        "Workload incident management",
+        "https://learn.microsoft.com/en-us/azure/well-architected/design-guides/incident-management"
+      ],
+      [
+        "Azure Monitor action groups",
+        "https://learn.microsoft.com/en-us/azure/azure-monitor/alerts/action-groups"
+      ],
+      [
+        "Azure Private Endpoint DNS zone values",
+        "https://learn.microsoft.com/en-us/azure/private-link/private-endpoint-dns"
+      ]
+    ],
+    "fix": [
+      "Session 101 treats an HTTP 200 synthetic result as sufficient for automatic ticket closure.",
+      "Check the affected user journey and measure sustained recovery before closing. An action group can invoke a workflow directly, and Event Grid is an optional integration."
+    ]
+  }
+]

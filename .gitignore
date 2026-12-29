@@ -1,0 +1,11 @@
+*.zip
+PLAN.md
+cloud-notes-backup*.json
+*.tfstate*
+**/.terraform/
+tfplan
+*.tfvars
+.env
+.env.*
+__pycache__/
+.DS_Store

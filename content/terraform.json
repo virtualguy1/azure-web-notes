@@ -1,0 +1,968 @@
+[
+  {
+    "id": "terraform-first-resource",
+    "track": "Terraform",
+    "title": "Your first Azure resource group",
+    "ids": [
+      25,
+      26,
+      27,
+      28,
+      29
+    ],
+    "intro": "Set up Terraform and read a resource group definition from the file to the cloud API.",
+    "rows": [
+      [
+        "When would you choose Terraform over a portal walkthrough?",
+        "The portal makes individual actions visible for exploration. An imperative CLI script lists the operations to run, while a Terraform configuration declares the desired managed infrastructure and lets a team review configuration changes in version control. Review the plan separately in a protected location."
+      ],
+      [
+        "What do you install and how do you confirm it is available?",
+        "Install Terraform for your operating system and architecture, and make the executable available on `PATH`. A plain text editor is sufficient and an editor extension can add language support. Save the file as `main.tf` and confirm the editor has not added a hidden `.txt` suffix.",
+        "terraform version\naz version"
+      ],
+      [
+        "Where does Terraform read configuration?",
+        "Run Terraform from the root module directory or pass `-chdir`. Terraform loads the HCL configuration files in that directory together, so splitting the resource group and provider into separate `.tf` files is an organizational choice."
+      ],
+      [
+        "How do you read this resource block?",
+        "The first label selects the AzureRM resource group type and the second forms a local name within the module. The `name` and `location` arguments are Azure inputs, and the provider exports the Azure ID as an attribute.",
+        "resource \"azurerm_resource_group\" \"lab\" {\n  name     = \"rg-study-lab\"\n  location = \"centralindia\"\n}"
+      ],
+      [
+        "How do you learn the arguments for a resource?",
+        "Find its provider and resource type in the Terraform Registry and select the version used by your configuration. Compare required and optional arguments, nested block schemas, exported attributes, and import rules before adapting an example."
+      ]
+    ],
+    "summary": "Terraform provides a repeatable review workflow for Azure changes. The working directory and its provider requirements define the configuration that Terraform evaluates.",
+    "practice": [
+      "In a scratch folder, put the resource group block in `group.tf` and identify its Terraform address and Azure name on paper.",
+      "The Terraform address is `azurerm_resource_group.lab` and the Azure name is `rg-study-lab`. You can format the example with `terraform fmt` without signing in or creating resources."
+    ],
+    "quiz": [
+      "You see `group.tf.txt` in the root directory. What change makes Terraform read it as native configuration?",
+      [
+        "Register the file in the provider block",
+        "Rename it to `group.tf`",
+        "Move it under `.terraform`"
+      ],
+      1,
+      "Terraform reads native configuration from `.tf` files at the module directory level."
+    ],
+    "refs": [
+      [
+        "Installation",
+        "https://developer.hashicorp.com/terraform/install"
+      ],
+      [
+        "File layout",
+        "https://developer.hashicorp.com/terraform/language/files"
+      ],
+      [
+        "AzureRM provider docs and examples",
+        "https://github.com/hashicorp/terraform-provider-azurerm"
+      ],
+      [
+        "AzureRM storage account arguments",
+        "https://github.com/hashicorp/terraform-provider-azurerm/blob/main/website/docs/r/storage_account.html.markdown"
+      ]
+    ],
+    "fix": [
+      "Session 027 lists storage account replication as an optional example.",
+      "Check the AzureRM schema for the version you use. The replication type is a required argument for the azurerm_storage_account resource in AzureRM 4."
+    ]
+  },
+  {
+    "id": "terraform-blocks-providers",
+    "track": "Terraform",
+    "title": "Blocks, providers, and versions",
+    "ids": [
+      29,
+      30,
+      31,
+      32,
+      37,
+      48
+    ],
+    "intro": "Connect the HCL declarations to the provider plugin and the Azure subscription receiving the requests.",
+    "rows": [
+      [
+        "How do you distinguish an argument from a block?",
+        "An argument assigns an expression with `=`. A block has a type, any labels required by its schema, and a body inside braces. A nested block like `features {}` has its own schema."
+      ],
+      [
+        "What does each of the three base blocks control?",
+        "The `terraform` block declares core settings such as the CLI version constraint and provider requirements. The `provider` block configures a plugin instance. A `resource` block specifies settings for managed instances whose API calls the provider implements. Terraform Core reads HCL, builds the dependency graph, and communicates with provider plugins over RPC.",
+        "terraform {\n  required_version = \">= 1.5\"\n  required_providers {\n    azurerm = {\n      source  = \"hashicorp/azurerm\"\n      version = \"~> 4.0\"\n    }\n  }\n}\n\nprovider \"azurerm\" {\n  features {}\n}"
+      ],
+      [
+        "Where do Azure identity and subscription selection come from?",
+        "Azure CLI sign-in is one local AzureRM authentication option. AzureRM 4 requires an explicit subscription ID for planning and applying, for example via `ARM_SUBSCRIPTION_ID`. Confirm the target with `az account show` and use a scoped workload identity for CI."
+      ],
+      [
+        "What does a version constraint permit?",
+        "The example permits AzureRM versions from 4.0 up to the next major. Each module declares providers it requires and Terraform resolves compatible provider versions across all modules. The Registry schema can change between versions."
+      ],
+      [
+        "What belongs in version control after initialization?",
+        "Commit `.terraform.lock.hcl` for its selected provider versions and checksums. Exclude the cached working data under `.terraform/` and state files. Run `terraform init -upgrade` when intentionally reconsidering provider selections and review the resulting diff."
+      ]
+    ],
+    "summary": "Requirements select compatible provider packages. Provider configuration, credentials, and Azure RBAC determine where those packages can act.",
+    "practice": [
+      "Classify `required_version`, `required_providers.azurerm.version`, `.terraform.lock.hcl`, and `ARM_SUBSCRIPTION_ID` by the decision each controls.",
+      "They constrain Terraform CLI, constrain AzureRM, preserve provider selections with checksums, and select the Azure subscription respectively."
+    ],
+    "quiz": [
+      "CI keeps using the locked AzureRM release even though a newer one satisfies the constraint. Which action intentionally updates the selection?",
+      [
+        "Delete the Azure state blob",
+        "Create a new Azure subscription",
+        "Run `terraform init -upgrade` and review the lockfile diff"
+      ],
+      2,
+      "Ordinary initialization reuses compatible locked provider versions. An upgrade asks Terraform to choose again within the constraints."
+    ],
+    "refs": [
+      [
+        "HCL syntax",
+        "https://developer.hashicorp.com/terraform/language/syntax/configuration"
+      ],
+      [
+        "Provider requirements",
+        "https://developer.hashicorp.com/terraform/language/providers/requirements"
+      ],
+      [
+        "Dependency lock file",
+        "https://developer.hashicorp.com/terraform/language/files/dependency-lock"
+      ],
+      [
+        "AzureRM 4 upgrade guide",
+        "https://github.com/hashicorp/terraform-provider-azurerm/blob/main/website/docs/guides/4.0-upgrade-guide.html.markdown"
+      ]
+    ],
+    "fix": [
+      "Session 032 describes provider discovery as a search for provider blocks.",
+      "Terraform gathers provider dependencies from the configuration and declared requirements. Provider blocks configure plugin instances. Initialization installs packages and records selections."
+    ]
+  },
+  {
+    "id": "terraform-plan-apply",
+    "track": "Terraform",
+    "title": "Initialize, validate, plan, and apply",
+    "ids": [
+      26,
+      28,
+      32,
+      33,
+      37,
+      40,
+      48
+    ],
+    "intro": "Follow Terraform's command sequence and tell which checks have reached Azure.",
+    "rows": [
+      [
+        "What does initialization prepare?",
+        "`terraform init` initializes the backend, installs child modules, and resolves provider plugins. Rerun it when backend settings, module requirements, or provider requirements change. A remote backend can require credentials during initialization."
+      ],
+      [
+        "What do formatting and validation tell you?",
+        "`terraform fmt` normalizes source formatting. `terraform validate` checks syntax and internal consistency using initialized modules and providers. Validation can succeed before a plan discovers Azure permissions, policy, or API problems.",
+        "terraform fmt -check\nterraform init -backend=false\nterraform validate"
+      ],
+      [
+        "What does a normal plan inspect?",
+        "Terraform normally reads current objects through the provider using the state bindings. It compares the resulting view with configuration and proposes creates, updates, deletes, or replacements. A plan alone leaves infrastructure unchanged."
+      ],
+      [
+        "How do you apply the exact planned actions?",
+        "Plain `terraform apply` creates a new plan and normally prompts for approval. Generate a saved plan with `-out`, review it, then supply it to `terraform apply` to execute that plan. Treat the plan file as sensitive and regenerate it if its state basis becomes stale.",
+        "terraform plan -out=tfplan\nterraform show tfplan\nterraform apply tfplan"
+      ],
+      [
+        "What do the major symbols in a plan mean?",
+        "`+` adds, `~` updates in place, and `-` destroys. `-/+` destroys then creates a replacement, while `+/-` reflects creation before destruction. Read individual changes and related graph edges before approving."
+      ],
+      [
+        "How can you rehearse the lifecycle offline?",
+        "Put this example in a new scratch directory with no backend configuration. The built-in terraform_data resource lets you save a plan and apply it to local state without an Azure API call.",
+        "resource \"terraform_data\" \"practice\" {\n  input = \"study\"\n}"
+      ]
+    ],
+    "summary": "Formatting and validation inspect configuration, while the plan uses state and provider reads. A reviewed saved plan ties one approval to a specific proposed operation.",
+    "practice": [
+      "Rehearse plan review using the terraform_data block in a scratch directory. Run terraform init, terraform validate, and terraform plan with the out option from the saved-plan example.",
+      "Review the saved plan for one add at terraform_data.practice. Apply the saved file, then run terraform state list and a new plan. The address appears in local state and the second plan reports no changes."
+    ],
+    "quiz": [
+      "A configuration passed `terraform validate`, but Azure Policy might block a new resource. What does the successful check establish?",
+      [
+        "Its Terraform configuration is syntactically valid and internally consistent",
+        "Azure has approved the resource",
+        "The next apply is guaranteed to succeed"
+      ],
+      0,
+      "Validation checks configuration shape and consistency. Azure policy and deployment behavior depend on the actual run."
+    ],
+    "refs": [
+      [
+        "Init",
+        "https://developer.hashicorp.com/terraform/cli/commands/init"
+      ],
+      [
+        "Validate",
+        "https://developer.hashicorp.com/terraform/cli/commands/validate"
+      ],
+      [
+        "Plan",
+        "https://developer.hashicorp.com/terraform/cli/commands/plan"
+      ],
+      [
+        "Apply",
+        "https://developer.hashicorp.com/terraform/cli/commands/apply"
+      ],
+      [
+        "Built-in terraform_data resource",
+        "https://developer.hashicorp.com/terraform/language/resources/terraform-data"
+      ]
+    ],
+    "fix": [
+      "Session 037 uses an apply formula that assumes planning and approval always happen within apply.",
+      "Plain apply generates a plan. With a saved plan argument, Terraform executes the saved plan."
+    ]
+  },
+  {
+    "id": "terraform-state-drift",
+    "track": "Terraform",
+    "title": "State, resource identity, and drift",
+    "ids": [
+      32,
+      33,
+      34,
+      37,
+      40,
+      48
+    ],
+    "intro": "Predict Terraform's response when the configuration, the state binding, or Azure changes.",
+    "rows": [
+      [
+        "What is stored in state?",
+        "State binds Terraform instance addresses to remote identities and retains attributes and dependency metadata. An Azure ARM resource ID identifies an object in Azure, while an address such as `azurerm_resource_group.lab` locates an instance in Terraform. For a resource group, its ARM ID has the form `/subscriptions/<subscription-id>/resourceGroups/<name>`."
+      ],
+      [
+        "What happens when a managed block is added or removed?",
+        "A new address without an existing binding normally plans a create. Removing a managed address from configuration normally plans deletion because state still holds the binding. Removing a resource group is particularly consequential because Azure groups contain resources."
+      ],
+      [
+        "What happens after an out-of-band change?",
+        "A manual edit to a managed argument may produce an update or replacement if the configuration still calls for its earlier value. A manual deletion normally produces a create if the configuration still declares the object. An unchanged managed configuration and matching cloud objects normally produce an empty plan."
+      ],
+      [
+        "How does refresh-only planning differ?",
+        "A normal plan refreshes its view of remote objects while planning infrastructure changes. `terraform plan -refresh-only` shows what Terraform would update in state and root outputs to reflect remote changes. Applying that refresh-only plan persists those updates, and a later normal plan can still see differences from the configuration."
+      ],
+      [
+        "What if someone already created the resource or renamed its Terraform address?",
+        "Terraform normally needs an explicit import to bind an existing resource to a managed address. Use a `moved` block to record an address refactor for a binding Terraform already manages. Review the resulting plan to catch any extra updates or replacements.",
+        "moved {\n  from = azurerm_resource_group.lab\n  to   = azurerm_resource_group.study\n}"
+      ],
+      [
+        "What if the state blob or file disappears?",
+        "Keep concurrent writers paused and confirm the backend and state key first. Recover from a trusted state backup or version when available. If recovery is impossible, reconstruct bindings by importing identified objects and review each plan to avoid duplicates."
+      ],
+      [
+        "Which commands help inspect or change bindings?",
+        "Use `terraform state list` for addresses and `terraform state show ADDRESS` for attributes on a bound object. In Terraform 1.7 or newer, a reviewed `removed` block with `destroy = false` can retire Terraform management while retaining the object. Take care with `terraform state rm` because a resource that remains in configuration can be planned for creation again."
+      ]
+    ],
+    "summary": "Drift describes a difference between what Terraform observed and the desired configuration. The binding in state lets Terraform determine which object to inspect or change.",
+    "practice": [
+      "Predict a plan for a tracked group removed from code, a group deleted from Azure with its block retained, and a new block matching an existing untracked group.",
+      "Expect a planned deletion, a proposed recreation, and an attempted create that may fail because the existing group requires import. Review the address and Azure ID in each case."
+    ],
+    "quiz": [
+      "You rename a resource label while managing the same group. Which declaration tells Terraform how to carry over the binding?",
+      [
+        "`depends_on`",
+        "`moved`",
+        "`ignore_changes`"
+      ],
+      1,
+      "A moved block records the old and new Terraform addresses for the same managed object."
+    ],
+    "refs": [
+      [
+        "Purpose of state",
+        "https://developer.hashicorp.com/terraform/language/state/purpose"
+      ],
+      [
+        "Plan modes",
+        "https://developer.hashicorp.com/terraform/cli/commands/plan"
+      ],
+      [
+        "Import",
+        "https://developer.hashicorp.com/terraform/language/import"
+      ],
+      [
+        "Refactoring with moved blocks",
+        "https://developer.hashicorp.com/terraform/language/modules/develop/refactoring"
+      ],
+      [
+        "Inspect state",
+        "https://developer.hashicorp.com/terraform/cli/state/inspect"
+      ],
+      [
+        "Remove a binding while retaining the resource",
+        "https://developer.hashicorp.com/terraform/language/block/removed"
+      ],
+      [
+        "State operations",
+        "https://developer.hashicorp.com/terraform/tutorials/state/state-cli"
+      ]
+    ],
+    "fix": [
+      "Session 034 describes plan as a comparison between only the code and stored state.",
+      "By default Terraform asks the provider to read managed objects during planning, which is how a normal plan can detect out-of-band edits and deletions."
+    ]
+  },
+  {
+    "id": "terraform-dependency",
+    "track": "Terraform",
+    "title": "Dependencies from resource references",
+    "ids": [
+      29,
+      31,
+      38,
+      39,
+      41
+    ],
+    "intro": "Build a graph for resource groups and storage accounts and predict what Terraform can do in parallel.",
+    "rows": [
+      [
+        "Why can a hardcoded name lead to a race?",
+        "Two resource blocks that happen to use the same string supply no graph edge. If a storage account's group is created by the same configuration, reference the group resource's `name` directly so Terraform schedules it first.",
+        "resource \"azurerm_storage_account\" \"workload\" {\n  name                     = var.storage_name\n  resource_group_name      = azurerm_resource_group.lab.name\n  location                 = azurerm_resource_group.lab.location\n  account_tier             = \"Standard\"\n  account_replication_type = \"LRS\"\n}"
+      ],
+      [
+        "Does it matter which block is written first?",
+        "Within a module, file or block order does not express dependencies. Terraform evaluates references, constructs a dependency graph, and can process independent work in parallel. Group location can be reused by reference as shown, or the workload region can be chosen independently."
+      ],
+      [
+        "When is `depends_on` appropriate?",
+        "Use it for a real dependency Terraform cannot infer from resource arguments, such as software installation that relies on a separate role assignment. Set the dependency at the narrowest applicable scope. A broad module dependency can make more values unknown during planning."
+      ],
+      [
+        "How does Terraform handle values known only later?",
+        "A resource can consume a remote ID that is unknown during planning because Terraform can order the producer before the consumer. Terraform still needs to know the planned instance identities, such as the keys used by `for_each`, before creating those objects."
+      ],
+      [
+        "How do you inspect the dependency graph?",
+        "Use `terraform graph` for DOT output and read plan messages for values available only after apply. If Terraform reports a cycle, examine which values each block really needs and establish a one-way dependency."
+      ]
+    ],
+    "summary": "A reference carries a value and communicates order. Terraform derives parallelism and dependency constraints from the graph built across the configuration.",
+    "practice": [
+      "Draw a group, a storage account in that group, and an unrelated diagnostics group. Which can begin together?",
+      "The two groups can begin independently. The storage account follows its own group's creation because its arguments reference that group."
+    ],
+    "quiz": [
+      "The account tries to create before its resource group because both arguments used a literal group name. Which edit provides the missing edge?",
+      [
+        "Move the storage account into a file named `zzz.tf`",
+        "Run a second initialize",
+        "Use the managed resource group's `.name` in `resource_group_name`"
+      ],
+      2,
+      "Terraform tracks direct resource references even when the resulting name is easy to predict."
+    ],
+    "refs": [
+      [
+        "Resource behavior",
+        "https://developer.hashicorp.com/terraform/language/resources/behavior"
+      ],
+      [
+        "Explicit dependencies",
+        "https://developer.hashicorp.com/terraform/language/meta-arguments/depends_on"
+      ],
+      [
+        "Graph command",
+        "https://developer.hashicorp.com/terraform/cli/commands/graph"
+      ]
+    ],
+    "fix": [
+      "Session 038 calls all explicit dependencies external dependencies.",
+      "Explicit describes how the dependency is declared. Both implicit and explicit edges can connect objects in the same root configuration."
+    ]
+  },
+  {
+    "id": "terraform-azure-backend",
+    "track": "Terraform",
+    "title": "Azure Blob remote state and locking",
+    "ids": [
+      38,
+      39,
+      40,
+      41,
+      64,
+      67
+    ],
+    "intro": "Set up the right backend identity and diagnose state-lock failures.",
+    "rows": [
+      [
+        "What does the AzureRM backend store and where?",
+        "The built-in backend writes Terraform state to a blob identified by storage account, container, and key. Keep separate keys or suitable isolation boundaries for independent roots and environments. The AzureRM provider configuration manages resources and is a separate concern from backend initialization.",
+        "terraform {\n  backend \"azurerm\" {\n    storage_account_name = \"examplestatestorage\"\n    container_name       = \"tfstate\"\n    key                  = \"dev.network.tfstate\"\n    use_azuread_auth     = true\n  }\n}"
+      ],
+      [
+        "How is a backend bootstrapped?",
+        "Create the storage account and container before initializing the consuming root. A separate bootstrap configuration can manage them to avoid a dependency on resources that the same initialization would need. Backend configuration cannot use Terraform input variables or resource attributes."
+      ],
+      [
+        "What permissions does the backend identity need?",
+        "For Microsoft Entra data-plane authentication, HashiCorp recommends `Storage Blob Data Contributor` on the container. This is distinct from permission to create workload resources, and Azure CLI, workload identity federation, or managed identity can be configured as appropriate. A runner also needs network access to the storage endpoint."
+      ],
+      [
+        "How do you migrate existing state?",
+        "Back up the source state, arrange a pause on concurrent runs, and use `terraform init -migrate-state` after changing the backend. Verify that the destination key contains the expected addresses. `-reconfigure` resets local backend configuration without migrating existing state."
+      ],
+      [
+        "What does an active Azure Blob lease protect?",
+        "The backend uses Blob Storage's native locking to coordinate operations on the same state. Allow an active run to finish or wait with `-lock-timeout`. Force-unlock with the reported lock ID only when your run's lock remains after a failure and you have confirmed it is inactive."
+      ],
+      [
+        "How do you protect shared state at rest and during recovery?",
+        "Keep the container private, restrict data-plane access, and use versioning or soft delete according to the recovery needs. Azure Storage supports encryption at rest and customer-managed keys where needed by policy. Protect saved plan files, backend credentials, and state copies as sensitive artifacts."
+      ]
+    ],
+    "summary": "Bootstrap and secure the state store separately. Its lease protects operations against the same state key and works alongside separate environment scopes and pipeline concurrency controls.",
+    "practice": [
+      "A deployment identity can create resource groups but backend initialization returns a Blob authorization error. What should you verify?",
+      "Check that Entra authentication is enabled for the backend, then confirm the runner's Blob data role and connectivity for the selected storage account and container."
+    ],
+    "quiz": [
+      "You changed from local state to Azure Blob and want to move existing bindings. Which option tells Terraform to copy them?",
+      [
+        "`terraform init -migrate-state`",
+        "`terraform init -reconfigure`",
+        "`terraform init -upgrade`"
+      ],
+      0,
+      "Migration copies existing state into the configured destination. Reconfigure starts from the current configuration without copying state."
+    ],
+    "refs": [
+      [
+        "AzureRM backend",
+        "https://developer.hashicorp.com/terraform/language/backend/azurerm"
+      ],
+      [
+        "State locking",
+        "https://developer.hashicorp.com/terraform/language/state/locking"
+      ],
+      [
+        "Init backend options",
+        "https://developer.hashicorp.com/terraform/cli/commands/init"
+      ],
+      [
+        "Azure Blob data protection",
+        "https://learn.microsoft.com/en-us/azure/storage/blobs/data-protection-overview"
+      ]
+    ],
+    "fix": [
+      "Session 039 describes a plain init as the command to migrate all existing state.",
+      "Use terraform init -migrate-state after changing the backend and confirm the expected addresses. A distinct reconfigure mode does not migrate existing state."
+    ]
+  },
+  {
+    "id": "terraform-variable-precedence",
+    "track": "Terraform",
+    "title": "Inputs and variable precedence",
+    "ids": [
+      41,
+      42,
+      43,
+      48
+    ],
+    "intro": "Trace which values reach a root module and how they become child module arguments.",
+    "rows": [
+      [
+        "What are the three steps for an input?",
+        "Declare its interface in a `variable` block, supply a value, then reference it as `var.<name>`. A default makes the input optional. Include a type and description to make the interface clear.",
+        "variable \"location\" {\n  type        = string\n  default     = \"centralindia\"\n  description = \"Azure region for this workload\"\n}"
+      ],
+      [
+        "Which local CLI source wins?",
+        "From low to high precedence, use defaults, `TF_VAR_*` environment variables, `terraform.tfvars`, `terraform.tfvars.json`, then `*.auto.tfvars` or `*.auto.tfvars.json` in lexical filename order. Explicit `-var` and `-var-file` flags take precedence in command-line order. The last matching assignment wins."
+      ],
+      [
+        "How does an environment-specific file get loaded?",
+        "`terraform.tfvars` and the automatic filenames are loaded by default. An arbitrary filename like `test.tfvars` is loaded with `-var-file=test.tfvars`. For a shared root, using explicit files can make the selected environment visible in the run command."
+      ],
+      [
+        "How do root inputs reach child modules?",
+        "Terraform reads environment variables and variable files as sources of root inputs. Child modules receive values through arguments in their caller's `module` block or use their own defaults."
+      ],
+      [
+        "What does variable validation add?",
+        "Type constraints describe the shape of values. A `validation` block checks additional requirements and supplies an error message. For example, teams can reject values outside a documented list of Azure regions allowed for one workload."
+      ],
+      [
+        "Where do computed values go?",
+        "Use `locals` for values derived inside the module, such as a naming prefix built from two inputs. Use `output` blocks to expose selected values to callers and tools. Use input variables for choices that callers need to provide."
+      ]
+    ],
+    "summary": "Assign root values intentionally and trace them through variable references and explicit module arguments. Precedence is predictable from the actual filenames and flags.",
+    "practice": [
+      "Given a default of `centralindia`, `TF_VAR_location=westus`, and `terraform.tfvars` setting `eastus`, predict the value from `terraform plan -var=location=westeurope -var-file=test.tfvars` when the last file sets `northeurope`.",
+      "The result is `northeurope` because the second flag wins. Remove both flags and the automatically loaded `terraform.tfvars` wins with `eastus`."
+    ],
+    "quiz": [
+      "You put `stage.tfvars` beside `main.tf`. Which command selects it?",
+      [
+        "`terraform init -upgrade`",
+        "`terraform plan -var-file=stage.tfvars`",
+        "`terraform plan` always loads every tfvars file"
+      ],
+      1,
+      "Arbitrary tfvars names require a flag. Terraform automatically loads its documented default and auto file names."
+    ],
+    "refs": [
+      [
+        "Assign input variables",
+        "https://developer.hashicorp.com/terraform/language/values/variables"
+      ],
+      [
+        "Variable validation",
+        "https://developer.hashicorp.com/terraform/language/block/variable"
+      ]
+    ],
+    "fix": [
+      "Session 041 places variable defaults ahead of terraform.tfvars.",
+      "Defaults have the lowest precedence. Terraform automatically loads terraform.tfvars, and the last applicable explicit CLI flag takes precedence over automatically loaded files."
+    ]
+  },
+  {
+    "id": "terraform-data-types",
+    "track": "Terraform",
+    "title": "Types for Terraform input values",
+    "ids": [
+      43,
+      44,
+      45,
+      46,
+      47,
+      48
+    ],
+    "intro": "Choose an input type that captures the shape, ordering, and identity your design needs.",
+    "rows": [
+      [
+        "What are the primitive types?",
+        "Use `string` for a region or resource name, `number` for quantities, and `bool` for true or false switches. Provide values in their native types and use `null` to express absence where an argument permits it."
+      ],
+      [
+        "How do lists and sets differ?",
+        "A list is ordered and can contain duplicates, so its elements can be indexed. A set is unordered and represents unique values. Converting with `toset()` discards list order and removes duplicates."
+      ],
+      [
+        "When do you use a map, an object, or a tuple?",
+        "A map has string keys and values that conform to a shared element type. An object defines attribute names and lets each attribute have its own type. A tuple defines positions and can specify different types for individual positions."
+      ],
+      [
+        "What does `map(object(...))` express?",
+        "Each map key identifies an item such as a storage account. Each value contains the named attributes described in the object schema, including optional attributes with defaults if appropriate.",
+        "variable \"accounts\" {\n  type = map(object({\n    name        = string\n    replication = optional(string, \"LRS\")\n    tags        = optional(map(string), {})\n  }))\n}"
+      ],
+      [
+        "How do you access typed values?",
+        "Use indexing such as `var.regions[0]` for a list or `var.accounts[\"audit\"]` for a map. Then access an object's field with a name such as `.replication`. Use a `for` expression to transform items and a function such as `keys()` to get a map's keys."
+      ]
+    ],
+    "summary": "Model a stable identity with map keys and model each item's schema with an object. Keep list ordering only when the order has meaning.",
+    "practice": [
+      "Choose inputs for an ordered DNS resolver list, an unordered unique collection of zones, and VMs keyed by logical name with size and disk tier.",
+      "Use `list(string)`, `set(string)`, and `map(object({size = string, disk_tier = string}))` respectively. The VM keys identify instances and each object can carry a consistent schema."
+    ],
+    "quiz": [
+      "The input has named VMs, and each VM needs a numeric disk size and a boolean flag. Which type fits?",
+      [
+        "`list(string)`",
+        "`map(string)`",
+        "`map(object({disk_gb = number, backup = bool}))`"
+      ],
+      2,
+      "The outer map provides names and the object preserves the type of each attribute."
+    ],
+    "refs": [
+      [
+        "Type constraints",
+        "https://developer.hashicorp.com/terraform/language/expressions/type-constraints"
+      ],
+      [
+        "Set conversion",
+        "https://developer.hashicorp.com/terraform/language/functions/toset"
+      ],
+      [
+        "For expressions",
+        "https://developer.hashicorp.com/terraform/language/expressions/for"
+      ]
+    ],
+    "fix": [
+      "Session 047 describes structured storage settings as a nested map.",
+      "Use map of objects when each item has named fields with their own types. Use map of maps when every inner value has a shared element type."
+    ]
+  },
+  {
+    "id": "terraform-stable-iteration",
+    "track": "Terraform",
+    "title": "Stable instance keys with for_each",
+    "ids": [
+      44,
+      45,
+      46,
+      47,
+      48
+    ],
+    "intro": "Predict instance addresses before editing collection inputs in a Terraform configuration.",
+    "rows": [
+      [
+        "What does `count` use for identity?",
+        "Terraform expands `count` into zero-based indexed instances. It suits interchangeable copies or an optional singleton. An index that selects a configuration from a mutable list can point at a different item after an insertion or deletion."
+      ],
+      [
+        "What does `for_each` accept?",
+        "Managed resource iteration accepts a map or set of strings. Convert a list using `toset()` when ordering and repeated values can be discarded, or derive a map with a `for` expression. Terraform must know the keys or all set members during planning and instance identifiers must be non-sensitive."
+      ],
+      [
+        "Where do `each.key` and `each.value` differ?",
+        "For a map, `each.key` is the stable identifier and `each.value` is its settings object or scalar value. For a set of strings, both refer to the same member. A keyed resource evaluates to a map of instances.",
+        "resource \"azurerm_resource_group\" \"regional\" {\n  for_each = var.groups\n  name     = each.value.name\n  location = each.value.location\n}\n\noutput \"group_ids\" {\n  value = { for key, group in azurerm_resource_group.regional : key => group.id }\n}"
+      ],
+      [
+        "What happens when you change a key or an attribute?",
+        "Changing a map key changes the Terraform address. A `moved` block can preserve the binding during an intentional key rename. Changing an attribute inside one item preserves the address, though the provider may still require replacement for that attribute."
+      ],
+      [
+        "How do you pass the grouping through a chain?",
+        "Use the same map of stable keys for resources that should pair one-to-one, then fetch a related instance with `related[each.key]`. A downstream block can also use an upstream resource's instance map as its own `for_each` when each key should produce a downstream object."
+      ]
+    ],
+    "summary": "Choose instance identity separately from mutable Azure settings. Plan any changes to keys as address changes and review how the provider handles changed attributes.",
+    "practice": [
+      "You have a VNet resource at `azurerm_virtual_network.workload[\"test\"]`. Predict the effects of changing its CIDR, changing the key to `qa`, or switching the map's display order.",
+      "A CIDR change retains its address but can trigger provider changes. The key rename changes the address and should be represented with `moved` if the same object is intended. Changing the order of map entries has no effect on identity."
+    ],
+    "quiz": [
+      "Removing the second element from a configuration list shifted the third item's indexed resource. Which approach gives items stable names?",
+      [
+        "Key a map by logical name and use `for_each`",
+        "Keep `count` and rename the source file",
+        "Sort the list by position before planning"
+      ],
+      0,
+      "A map uses persistent string keys as identity. Positional indices can point to different items as the list changes."
+    ],
+    "refs": [
+      [
+        "for_each",
+        "https://developer.hashicorp.com/terraform/language/meta-arguments/for_each"
+      ],
+      [
+        "count",
+        "https://developer.hashicorp.com/terraform/language/meta-arguments/count"
+      ],
+      [
+        "Moving indexed and keyed addresses",
+        "https://developer.hashicorp.com/terraform/language/modules/develop/refactoring"
+      ]
+    ],
+    "fix": [
+      "Session 046 uses one block equals one cloud resource alongside loop examples.",
+      "An ordinary resource block declares a managed resource, and count or for_each expands it to multiple independently addressed instances."
+    ]
+  },
+  {
+    "id": "terraform-modules",
+    "track": "Terraform",
+    "title": "Reusable modules and environment roots",
+    "ids": [
+      46,
+      48,
+      63,
+      64,
+      67
+    ],
+    "intro": "Define a module interface and reuse it across environment directories.",
+    "rows": [
+      [
+        "What is a root module and what is a child?",
+        "The directory where Terraform is run is the root module. A module called from another module is a child in that relationship. A child can call its own children."
+      ],
+      [
+        "Why separate reusable modules from environment roots?",
+        "A child can encapsulate a cohesive capability such as a virtual network while dev, QA, and production roots provide environment-specific inputs, identities, and backends. Each root has its own entry point and state boundary. Shared module changes still need to be reviewed in each consuming environment."
+      ],
+      [
+        "What makes a practical module interface?",
+        "Declare typed variables for values callers control, use locals for internal derivations, and expose identifiers needed by callers as outputs. Conventional files include `main.tf`, `variables.tf`, and `outputs.tf`. Include a README and examples that show expected inputs and outputs.",
+        "module \"network\" {\n  source   = \"../../modules/network\"\n  location = var.location\n  cidr     = var.vnet_cidr\n}\n\nmodule \"compute\" {\n  source    = \"../../modules/compute\"\n  subnet_id = module.network.frontend_subnet_id\n}"
+      ],
+      [
+        "Where should provider settings live?",
+        "Declare provider requirements in each module that uses a provider. The root generally configures provider instances and credentials. Terraform can inherit default provider configurations into children or receive explicit aliases in a `providers` mapping."
+      ],
+      [
+        "How do you choose and pin a module source?",
+        "Local modules use a relative directory and travel with the current checkout. Registry modules can use a `version` constraint, and Git modules can specify a reviewed tag or commit through `ref`. Terraform's dependency lock file tracks providers, so pin remote module versions separately."
+      ]
+    ],
+    "summary": "Treat a module as an explicit interface with configuration behind it. Environment roots compose modules, set versions and inputs, and own the state boundary.",
+    "practice": [
+      "Dev and QA share a network module. QA needs a different CIDR and compute needs the frontend subnet ID. Where do those values go?",
+      "The QA root passes its CIDR through a module argument. The network module exports the subnet ID and the QA root passes that output to compute. Review a plan per environment after changing the shared module."
+    ],
+    "quiz": [
+      "You are moving a root-level subnet into a child module with the same Azure settings. Which additional action can preserve its binding?",
+      [
+        "Clear the backend container",
+        "Record the old and new Terraform addresses in a `moved` block",
+        "Create a second copy of the subnet first"
+      ],
+      1,
+      "The module path forms part of the instance address. A moved block communicates the address change to Terraform."
+    ],
+    "refs": [
+      [
+        "Standard module structure",
+        "https://developer.hashicorp.com/terraform/language/modules/develop/structure"
+      ],
+      [
+        "Module provider configurations",
+        "https://developer.hashicorp.com/terraform/language/modules/develop/providers"
+      ],
+      [
+        "Azure Verified Modules catalog",
+        "https://azure.github.io/Azure-Verified-Modules/"
+      ],
+      [
+        "Azure Verified Modules seed repository",
+        "https://github.com/Azure/terraform-azurerm-avm-template"
+      ]
+    ]
+  },
+  {
+    "id": "terraform-vm-graph",
+    "track": "Terraform",
+    "title": "Plan an Azure VM and network interface",
+    "ids": [
+      63,
+      67,
+      70
+    ],
+    "intro": "Trace the IDs needed for a VM and decide which team owns each resource.",
+    "rows": [
+      [
+        "What is the dependency chain for these VMs?",
+        "A NIC's IP configuration requires a subnet ID and can optionally reference a public IP ID. The VM references NIC IDs and also needs compute settings such as size, image, disk, and admin access. A frontend and backend VM can use different subnet and exposure rules."
+      ],
+      [
+        "When should you look up the subnet?",
+        "Use a data source if the network is externally managed and your configuration needs its attributes. For subnet creation in the same root, wire the managed resource or a module output into the NIC. A useful data lookup supplies the subnet, VNet, and resource group names and uses the provider subscription.",
+        "data \"azurerm_subnet\" \"target\" {\n  for_each             = var.nics\n  name                 = each.value.subnet_name\n  virtual_network_name = each.value.vnet_name\n  resource_group_name  = each.value.network_group\n}\n\nresource \"azurerm_network_interface\" \"vm\" {\n  for_each            = var.nics\n  name                = each.value.nic_name\n  location            = each.value.location\n  resource_group_name = each.value.compute_group\n\n  ip_configuration {\n    name                          = \"internal\"\n    subnet_id                     = data.azurerm_subnet.target[each.key].id\n    private_ip_address_allocation = \"Dynamic\"\n  }\n}"
+      ],
+      [
+        "What does the lookup manage?",
+        "A data source reads the resource and can provide results during planning when its inputs are available. Read access and provider configuration must match the target. Terraform can defer a lookup to apply when its inputs depend on values only known then."
+      ],
+      [
+        "How do you reason about VM exposure?",
+        "A public IP association and NSG allow rules are distinct settings. Keep backend VM NICs private and plan a management path such as Bastion. For Azure Linux VMs use the SSH public key argument and disable password authentication when the design allows it."
+      ],
+      [
+        "When do lifecycle settings or dynamic blocks help?",
+        "`create_before_destroy` can reduce disruption only when both old and new objects can coexist within name and quota limits. `ignore_changes` shares management of specific attributes with an external controller and can hide drift on those attributes. A `dynamic` block generates repeated nested blocks such as extra IP configurations."
+      ]
+    ],
+    "summary": "Use ownership boundaries to choose data lookups or managed references. Feed ARM IDs through the graph and inspect the plan for replacements and network exposure.",
+    "practice": [
+      "The network team owns the subnets, and the app team owns two NICs in a separate resource group. Locate the names and relationships required for a backend NIC.",
+      "Look up the subnet by subnet name, virtual network name, and network resource group. Use the lookup's ID for the NIC and the compute group for the NIC's own resource group. Keep the backend NIC's public IP unset."
+    ],
+    "quiz": [
+      "What does deleting an `azurerm_subnet` data source from configuration do to the Azure subnet?",
+      [
+        "Deletes it at the next apply",
+        "Removes every VM in that subnet",
+        "Stops that lookup while consumers still need valid subnet IDs"
+      ],
+      2,
+      "A data source has read semantics. A consumer still needs another valid input if it previously referenced the lookup."
+    ],
+    "refs": [
+      [
+        "Terraform data sources",
+        "https://developer.hashicorp.com/terraform/language/data-sources"
+      ],
+      [
+        "Lifecycle settings",
+        "https://developer.hashicorp.com/terraform/language/meta-arguments/lifecycle"
+      ],
+      [
+        "Dynamic blocks",
+        "https://developer.hashicorp.com/terraform/language/expressions/dynamic-blocks"
+      ],
+      [
+        "Azure Linux VM quickstart",
+        "https://learn.microsoft.com/en-us/azure/virtual-machines/linux/quick-create-terraform"
+      ],
+      [
+        "Azure Verified VM module source",
+        "https://github.com/Azure/terraform-azurerm-avm-res-compute-virtualmachine"
+      ]
+    ]
+  },
+  {
+    "id": "terraform-secret-handling",
+    "track": "Terraform",
+    "title": "Key Vault and Terraform secret persistence",
+    "ids": [
+      67,
+      71,
+      74
+    ],
+    "intro": "Keep secrets out of source and identify where Terraform can still persist them.",
+    "rows": [
+      [
+        "Why is removing a password from the latest commit insufficient?",
+        "A credential may remain accessible from older commits, logs, caches, or artifacts. If a real secret is exposed, revoke or rotate it and follow the team's incident process. Removing source references and cleaning history can reduce future exposure."
+      ],
+      [
+        "What changes when a VM password comes from Key Vault?",
+        "Key Vault separates storage and access control from the code and lets the runner look up the value with a data-plane identity. An ordinary `azurerm_key_vault_secret` data source still records the value in Terraform state. Passing it into a password argument can persist it in plans or state too."
+      ],
+      [
+        "What does `sensitive = true` do?",
+        "It redacts flagged values in normal Terraform output. Authorized readers of the state or saved plan may still access retained values, and some output commands can explicitly reveal them. Apply access controls to the backend and any pipeline artifacts that contain raw values."
+      ],
+      [
+        "How can a design avoid passing shared credentials through Terraform?",
+        "For Linux admin access, supply a public SSH key and keep the private key outside Terraform. For workloads, deploy a managed identity and let the application read necessary secrets directly at runtime. Scope Key Vault data access to that identity and test that the application can resolve and reach the vault."
+      ],
+      [
+        "When are ephemeral and write-only values relevant?",
+        "Terraform 1.10 introduced ephemeral values, and Terraform 1.11 added write-only resource arguments. Use them only in supported contexts and check the specific provider schema. Marking a normal variable sensitive or reading it from an ordinary data source does not change what the provider retains."
+      ]
+    ],
+    "summary": "Key Vault handles secret storage and access. Terraform plans and state still require protection whenever sensitive values pass through persistent constructs.",
+    "practice": [
+      "A Linux VM plan reads a Key Vault admin password. Sketch a way to stop that password flowing through Terraform.",
+      "Use a public SSH key and disable password login if supported by the access requirements. Remove the password lookup and assess existing plan files and state history for retained copies, then rotate exposed values."
+    ],
+    "quiz": [
+      "A sensitive output appears redacted and the password came from Key Vault. Which file may still contain it?",
+      [
+        "Terraform state",
+        "The provider checksum lockfile",
+        "Only a checked-in tfvars file"
+      ],
+      0,
+      "The sensitive flag controls standard output display. The ordinary Key Vault data source warns that its value is retained in raw state."
+    ],
+    "refs": [
+      [
+        "Terraform handling of sensitive data",
+        "https://developer.hashicorp.com/terraform/language/manage-sensitive-data"
+      ],
+      [
+        "AzureRM Key Vault secret data source",
+        "https://github.com/hashicorp/terraform-provider-azurerm/blob/main/website/docs/d/key_vault_secret.html.markdown"
+      ],
+      [
+        "Key Vault RBAC",
+        "https://learn.microsoft.com/en-us/azure/key-vault/general/rbac-guide"
+      ]
+    ],
+    "fix": [
+      "Session 071 describes the Key Vault password as read into memory during provisioning.",
+      "The ordinary Key Vault secret data source also persists the value in raw Terraform state. Saved plans and inputs to resource arguments can retain secrets too."
+    ]
+  },
+  {
+    "id": "terraform-ci-security",
+    "track": "Terraform",
+    "title": "Terraform checks before deployment",
+    "ids": [
+      64,
+      67,
+      71,
+      74
+    ],
+    "intro": "Choose quality, security, and cost checks that belong before an approved apply.",
+    "rows": [
+      [
+        "What catches configuration and style issues?",
+        "Use `terraform fmt -check` for formatting and `terraform validate` for configuration consistency. TFLint adds rule-based linting and can use provider-specific rules through plugins. Run checks in CI so that results travel with the proposed change."
+      ],
+      [
+        "What does an IaC security scanner catch?",
+        "Checkov and the Terraform scanning capability that tfsec contributed to Trivy can flag patterns such as overly broad ingress. Scan configuration or a relevant plan format where supported to inspect the intended change. Evaluate findings in context and document any scoped exceptions."
+      ],
+      [
+        "What checks for leaked credentials?",
+        "Gitleaks or TruffleHog can examine source changes or history for secret patterns. Some tools can use pre-commit integration for faster feedback, but CI can gate delivery independently. Test scanner behavior with a scanner-supplied fixture and keep real credentials out of examples."
+      ],
+      [
+        "Where do cost estimation and infrastructure tests fit?",
+        "Infracost estimates changes based on known resources, pricing, and usage assumptions. Terraform tests or Terratest can check expected behavior beyond lint rules. Tests that actually provision infrastructure need a disposable environment, permission to deploy, and planned cleanup."
+      ],
+      [
+        "How do review and apply fit together?",
+        "Use CI to scan and validate PRs, then have the deployment workflow plan the intended commit and backend with scoped credentials. Review the sensitive plan artifact and apply that exact file after the required environment approval. Serialize deployments that share a state key and retain the review and run record."
+      ]
+    ],
+    "summary": "Each check answers a different question about the proposed infrastructure. An approved deployment uses the reviewed plan and the corresponding state, identity, and commit.",
+    "practice": [
+      "A PR changes an NSG rule, adds an accidental credential, and changes a VM size. Match three checks to the changes.",
+      "Use a static IaC security scanner for the NSG, a secret scanner for the credential, and a pricing estimate for the new size. Review Terraform's plan for graph and replacement effects."
+    ],
+    "quiz": [
+      "A PR passes every static scan. Which statement can the reviewer rely on?",
+      [
+        "Every resource will be secure after deployment",
+        "The enabled rules returned no blocking findings",
+        "The estimated cloud bill is guaranteed"
+      ],
+      1,
+      "Scan coverage depends on the enabled rules and the available input. Plan review and runtime controls are still relevant."
+    ],
+    "refs": [
+      [
+        "Terraform testing",
+        "https://developer.hashicorp.com/terraform/language/tests"
+      ],
+      [
+        "TFLint rule and plugin docs",
+        "https://github.com/terraform-linters/tflint"
+      ],
+      [
+        "Checkov scanners and policies",
+        "https://github.com/bridgecrewio/checkov"
+      ],
+      [
+        "tfsec and Trivy project status",
+        "https://github.com/aquasecurity/tfsec"
+      ],
+      [
+        "Gitleaks usage",
+        "https://github.com/gitleaks/gitleaks"
+      ],
+      [
+        "Infracost assumptions and usage",
+        "https://github.com/infracost/infracost"
+      ]
+    ],
+    "fix": [
+      "Session 074 equates passing scans with zero vulnerable resources and describes cost as exact.",
+      "Scanners report findings within enabled rules and available input. Cost forecasts depend on pricing, usage, and other assumptions."
+    ]
+  }
+]
