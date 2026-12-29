@@ -47,13 +47,10 @@ terraform plan
 
 Change the input to another sample string and predict the next plan. Discard the scratch folder when finished. The included exercise was tested with Terraform 1.17.3.
 
-## Editing
+## Editing and hosting
 
-Content lives in `content/*.json`. The filename map is in `content/sources.json`. Quiz indices start at zero. Preserve IDs when editing so existing bookmarks still resolve. Run `python3 build.py` to check coverage and rebuild the standalone page from the JSON, template, JavaScript and CSS.
+The standalone website is `index.html`. It embeds the lessons, styles and JavaScript. Edit it directly and keep the corresponding files in `content/`, `app.js`, `style.css` and `template.html` in sync. Changes to those files alone do not update the website. Preserve lesson IDs so existing bookmarks still work.
 
-
-## GitHub Pages
-
-The site publishes the committed `index.html` from the root of `main`. Rebuild and commit after changing the source files. The repository owner can run `bash publish.sh` with SSH access to GitHub and GitHub CLI authenticated for Pages administration. The script uses a normal push and checks the published page against the local file. An existing alternative Pages configuration is preserved.
+For GitHub Pages, select **Deploy from a branch**, choose **main** and **/ (root)**, then save. Push changes to `index.html` on `main` to update the site.
 
 The browser stores personal study data on the device. Export any progress from the local guide and restore it on the hosted site to transfer it. Do not commit personal backup files.
